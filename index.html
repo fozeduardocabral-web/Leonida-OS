@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>LEONIDA OS // Meu Sistema</title>
+  <style>
+    :root {
+      --bg: #0c0618; --bg-card: #160c2a; --bg-elev: #20123b;
+      --pink: #ff2a85; --cyan: #00f0ff; --gold: #ff9e00; --purple: #9d4edd;
+      --text: #f7f2ff; --muted: #b6a6d1; --ok: #00e676; --warn: #ffb300; --bad: #ff3b5c;
+      --radius: 16px; --border: 1px solid rgba(255, 42, 133, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #2a0f45 0%, var(--bg) 48%, #07030f 100%);
+      color: var(--text); min-height: 100vh; padding-bottom: 92px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30; background: rgba(12, 6, 24, 0.9);
+      backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0, 240, 255, 0.22); padding: 12px 14px;
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand {
+      font-weight: 900; font-size: 16px; letter-spacing: 0.8px;
+      background: linear-gradient(90deg, var(--pink), var(--gold), var(--cyan));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .rank-badge {
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255,42,133,0.28), rgba(0,240,255,0.22));
+      border: 1px solid var(--cyan); color: var(--cyan);
+    }
+    .xp-wrap { margin-top: 8px; }
+    .xp-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .bar { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--gold), var(--cyan)); transition: width 0.25s ease; }
+
+    main { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: linear-gradient(180deg, rgba(32,18,59,0.75), rgba(22,12,42,0.94));
+      border: var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .card h2 {
+      font-size: 13px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--cyan);
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .card h3 { font-size: 13px; color: var(--gold); margin: 10px 0 6px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 8px; text-align: center; }
+    .stat-label { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 16px; font-weight: 900; color: var(--gold); margin-top: 2px; }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .col { flex: 1; min-width: 0; }
+    input, select, textarea {
+      width: 100%; background: rgba(9, 4, 18, 0.82); border: 1px solid rgba(182,166,209,0.28);
+      color: var(--text); border-radius: 10px; padding: 10px 11px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    button {
+      border: none; border-radius: 10px; padding: 10px 13px; font-size: 13px; font-weight: 800;
+      cursor: pointer; color: #fff; background: linear-gradient(135deg, var(--pink), #c9186b);
+    }
+    button:active { transform: scale(0.97); }
+    .btn-cyan { background: linear-gradient(135deg, #00b8d4, var(--cyan)); color: #090412; }
+    .btn-gold { background: linear-gradient(135deg, #ff7b00, var(--gold)); color: #090412; }
+    .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: var(--text); }
+    .btn-bad { background: linear-gradient(135deg, #c9183e, var(--bad)); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .mini-btn { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+
+    .item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+    .item.done { opacity: 0.72; border-color: rgba(0,230,118,0.45); }
+    .item.penalty { border-color: rgba(255,59,92,0.65); background: rgba(255,59,92,0.1); }
+    .item-title { font-weight: 700; font-size: 14px; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+    .check-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); }
+    .check-row:last-child { border-bottom: none; }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--cyan); }
+
+    .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(0,240,255,0.14); color: var(--cyan); border: 1px solid rgba(0,240,255,0.3); }
+    .pill-pink { background: rgba(255,42,133,0.16); color: #ff7ab5; border-color: rgba(255,42,133,0.35); }
+    .pill-gold { background: rgba(255,158,0,0.16); color: var(--gold); border-color: rgba(255,158,0,0.35); }
+    .pill-bad { background: rgba(255,59,92,0.18); color: #ff8096; border-color: rgba(255,59,92,0.4); }
+    .pill-ok { background: rgba(0,230,118,0.16); color: var(--ok); border-color: rgba(0,230,118,0.35); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .kpi { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px; }
+    .kpi .k { font-size: 11px; color: var(--muted); }
+    .kpi .v { font-size: 18px; font-weight: 900; margin-top: 2px; }
+
+    /* Estética Buckme / Leonida Bank (Finanças) */
+    .buckme-shell {
+      background: linear-gradient(180deg, #f3effa 0%, #e7dff5 100%);
+      color: #19102b; border-radius: 24px; padding: 14px; margin-bottom: 12px;
+      border: 2px solid rgba(157, 78, 221, 0.45);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+    .buckme-topbar {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .buckme-logo {
+      display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 18px; color: #5b21b6;
+    }
+    .buckme-b {
+      width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #7c3aed, #ff2a85); color: #fff; font-size: 16px;
+    }
+    .buckme-avatars { display: flex; align-items: center; gap: 6px; }
+    .buckme-av {
+      width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center;
+      font-size: 11px; font-weight: 900; color: #fff; border: 2px solid #fff;
+      background: linear-gradient(135deg, #ff2a85, #ff9e00);
+    }
+    .buckme-av.alt { background: linear-gradient(135deg, #00b8d4, #5b21b6); margin-left: -12px; }
+
+    .buckme-card {
+      position: relative; overflow: hidden; border-radius: 20px; padding: 16px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 48%, #c026d3 100%);
+      color: #fff; box-shadow: 0 10px 24px rgba(91, 33, 182, 0.35);
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+    .buckme-card.tier-plus {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 48%, #00b8d4 100%);
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.35);
+    }
+    .buckme-card.tier-gold {
+      background: linear-gradient(135deg, #92400e 0%, #d97706 50%, #fbbf24 100%);
+      box-shadow: 0 10px 24px rgba(217, 119, 6, 0.38);
+    }
+    .buckme-card.tier-premium {
+      background: linear-gradient(145deg, #09090b 0%, #18181b 55%, #27272a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .buckme-card::after {
+      content: "b"; position: absolute; right: -14px; bottom: -34px;
+      font-size: 140px; font-weight: 900; opacity: 0.14; pointer-events: none; line-height: 1;
+    }
+    .buckme-card-top { display: flex; justify-content: space-between; align-items: flex-start; font-size: 13px; font-weight: 800; opacity: 0.95; }
+    .buckme-tier-label { font-size: 10px; letter-spacing: 2.2px; text-transform: uppercase; opacity: 0.72; margin-top: 2px; font-weight: 800; }
+    .buckme-balance { font-size: 34px; font-weight: 900; letter-spacing: -0.5px; margin: 12px 0 12px; }
+    .buckme-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 12px; font-weight: 800;
+    }
+
+    .buckme-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .buckme-action-btn {
+      width: 100%; border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 800;
+      border: 1px solid #d4d0df; background: #edeaf4; color: #1f1730;
+    }
+    .buckme-action-btn.primary {
+      background: linear-gradient(135deg, #4c1d95, #5b21b6); color: #fff; border: none;
+    }
+
+    .buckme-vault {
+      margin-top: 12px; border-radius: 20px; padding: 14px;
+      background: #e6f2ea; border: 1px solid rgba(22, 101, 52, 0.18); text-align: center;
+    }
+    .buckme-vault-mascot {
+      width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 18px;
+      background: #fff; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .buckme-vault-val { font-size: 28px; font-weight: 900; color: #4c1d95; }
+    .buckme-vault-bar { height: 9px; border-radius: 999px; background: rgba(76, 29, 149, 0.16); overflow: hidden; margin: 8px 0 6px; }
+    .buckme-vault-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #00c853); transition: width 0.3s ease; }
+    .buckme-vault-meta { font-size: 12px; color: #374151; font-weight: 700; }
+    .buckme-vault-pill {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+      padding: 6px 14px; border-radius: 999px; background: #fff; color: #1f2937;
+      border: 1px solid #d1d5db; font-size: 12px; font-weight: 800;
+    }
+
+    .buckme-cash-strip {
+      margin-top: 12px; border-radius: 18px; padding: 12px 14px;
+      background: linear-gradient(135deg, #064e3b, #15803d); color: #ecfdf5;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1px solid rgba(134, 239, 172, 0.45);
+    }
+    .buckme-cash-val { font-size: 22px; font-weight: 900; color: #bbf7d0; }
+    .buckme-shell .muted { color: #4b5563; }
+
+    /* Calendário de Treino */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+    .cal-head { text-align: center; font-size: 10px; color: var(--muted); font-weight: 700; }
+    .cal-day {
+      aspect-ratio: 1 / 1; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+      cursor: pointer; user-select: none;
+    }
+    .cal-day.empty { border: none; background: transparent; cursor: default; }
+    .cal-day.trained { background: rgba(0, 230, 118, 0.22); border-color: var(--ok); color: var(--ok); }
+    .cal-day.missed { background: rgba(255, 59, 92, 0.2); border-color: var(--bad); color: #ff8096; }
+    .cal-day.rest { background: rgba(157, 78, 221, 0.18); border-color: var(--purple); color: #d8b4fe; }
+    .cal-day.today { box-shadow: 0 0 0 2px var(--cyan); }
+    .cal-day .dot { font-size: 9px; margin-top: 2px; }
+
+    /* Calc preview */
+    .calc-preview {
+      background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Menu interno / Modal do Calendário */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center;
+      background: rgba(6, 3, 14, 0.78); backdrop-filter: blur(6px); padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.15s ease; }
+    .modal-card {
+      width: 100%; max-width: 390px; background: linear-gradient(180deg, #241345, #140a26);
+      border: 1px solid var(--cyan); border-radius: 18px; padding: 16px;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.65);
+    }
+    .choice-btn {
+      width: 100%; text-align: left; margin-top: 8px; padding: 11px 12px;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05); color: var(--text); font-weight: 800;
+    }
+    .choice-btn.selected { border-color: var(--cyan); background: rgba(0,240,255,0.16); color: var(--cyan); }
+
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 90;
+      background: #1b0e33; border: 1px solid var(--cyan); color: var(--text);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55); max-width: 92vw; text-align: center;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: rgba(12, 6, 24, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 42, 133, 0.35); padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn { background: transparent; color: var(--muted); border: none; border-radius: 10px; padding: 6px 2px; font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .nav-btn .ico { font-size: 17px; }
+    .nav-btn.active { color: var(--cyan); background: rgba(0,240,255,0.1); }
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .sub-tabs button { white-space: nowrap; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
+    .quiz-box { background: rgba(255, 158, 0, 0.08); border: 1px solid rgba(255, 158, 0, 0.3); border-radius: 12px; padding: 10px; margin-top: 8px; }
+    .cardio-box { background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 12px; padding: 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">LEONIDA OS // VICE CITY</div>
+      <div class="rank-badge" id="rankBadge">RANK E • LV 1</div>
+    </div>
+    <div class="xp-wrap">
+      <div class="xp-meta"><span id="xpText">0 / 100 XP</span><span id="goldText">💰 0 pts</span></div>
+      <div class="bar"><div class="bar-fill" id="xpBar" style="width:0%"></div></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ABA 1: ROTINA -->
+    <section id="tab-rotina" class="tab-pane active">
+      <div class="card">
+        <h2>Atributos <span class="row" style="gap:6px"><span class="pill pill-gold" id="streakBadge">🔥 0 dias</span><button class="btn-ghost mini-btn" onclick="manualDeductXP(15)">-15 XP</button></span></h2>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-label">FOR</div><div class="stat-val" id="statFOR">1</div></div>
+          <div class="stat-box"><div class="stat-label">VIT</div><div class="stat-val" id="statVIT">1</div></div>
+          <div class="stat-box"><div class="stat-label">INT</div><div class="stat-val" id="statINT">1</div></div>
+          <div class="stat-box"><div class="stat-label">RIC</div><div class="stat-val" id="statRIC">1</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Hidratação Automática <span class="pill" id="waterBadge">0 / 2625 ml</span></h2>
+        <p class="muted" id="waterFormulaText" style="margin-bottom:6px">Base: 35 ml/kg (atualiza sozinho quando você registra o peso).</p>
+        <div class="bar"><div class="bar-fill" id="waterBar" style="width:0%"></div></div>
+        <div class="row mt8">
+          <button class="btn-cyan col" onclick="addWater(250)">+250 ml</button>
+          <button class="btn-cyan col" onclick="addWater(500)">+500 ml</button>
+          <button class="btn-ghost btn-sm" onclick="addWater(-250)">-250</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Missões Diárias</h2>
+        <div id="dailyList"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: SIDE QUESTS -->
+    <section id="tab-quests" class="tab-pane">
+      <div class="card">
+        <h2>Nova Side Quest</h2>
+        <label>Título da missão</label><input id="qTitle" placeholder="Ex.: Geral na casa" />
+        <div class="row mt8">
+          <div class="col"><label>XP ao concluir</label><input id="qXP" type="number" value="60" min="10" /></div>
+          <div class="col"><label>Penalidade/dia parado (XP)</label><input id="qPenalty" type="number" value="15" min="0" /></div>
+        </div>
+        <label class="mt8">Subtarefas (uma por linha)</label>
+        <textarea id="qSteps" rows="3" placeholder="Limpar quarto&#10;Limpar cozinha"></textarea>
+        <button class="btn-gold mt8" style="width:100%" onclick="addQuest()">+ Adicionar Side Quest</button>
+      </div>
+      <div class="card">
+        <h2>Side Quests Ativas <button class="btn-ghost btn-sm" onclick="checkAllPenalties(true)">Checar atrasos</button></h2>
+        <div id="questList"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: FITNESS & CALENDÁRIO -->
+    <section id="tab-fitness" class="tab-pane">
+      <div class="card">
+        <h2>Peso em Jejum & IMC</h2>
+        <div class="row">
+          <div class="col"><label>Altura (cm)</label><input id="fitHeight" type="number" value="175" onchange="saveProfileMetric()" /></div>
+          <div class="col"><label>Peso hoje (kg)</label><input id="fitWeight" type="number" step="0.1" placeholder="Ex.: 88.5" /></div>
+        </div>
+        <button class="btn-cyan mt8" style="width:100%" onclick="logWeight()">Registrar Peso (+15 XP VIT)</button>
+        <div class="kpi-grid mt12">
+          <div class="kpi"><div class="k">IMC Atual</div><div class="v" id="imcVal">--</div><div class="muted" id="imcClass">Sem registro</div></div>
+          <div class="kpi"><div class="k">Variação total</div><div class="v" id="weightDelta">--</div><div class="muted" id="weightLast">--</div></div>
+        </div>
+        <div id="weightHistory" class="muted"></div>
+      </div>
+
+      <!-- REGISTRO MANUAL DO RELÓGIO (ZEPP) -->
+      <div class="card">
+        <h2>Registro Diário do Relógio (Manual) <span class="pill" id="zeppStatusBadge">Opcional</span></h2>
+        <p class="muted" style="margin-bottom:8px">Copie os 3 números da tela inicial do Zepp. Deixe o sono em branco se não dormiu com o relógio.</p>
+
+        <div class="row">
+          <div class="col">
+            <label>Data do registro</label>
+            <input id="zeppDate" type="date" onchange="loadZeppDateIntoForm()" />
+          </div>
+          <div style="align-self:flex-end">
+            <button class="btn-ghost btn-sm" onclick="setZeppYesterday()">Ontem</button>
+          </div>
+        </div>
+
+        <div class="row mt8">
+          <div class="col">
+            <label>Passos</label>
+            <input id="zeppSteps" type="number" placeholder="Ex.: 14179" />
+          </div>
+          <div class="col">
+            <label>Calorias (kcal)</label>
+            <input id="zeppKcal" type="number" placeholder="Ex.: 2765" />
+          </div>
+          <div class="col">
+            <label>Sono (0–100)</label>
+            <input id="zeppSleepScore" type="number" min="0" max="100" placeholder="Opcional" />
+          </div>
+        </div>
+
+        <div class="row mt8">
+          <button class="btn-cyan col" onclick="saveZeppManual()">Salvar Registro do Relógio</button>
+          <button class="btn-ghost btn-sm" onclick="clearZeppDate()">Limpar</button>
+        </div>
+
+        <div class="item mt8" id="zeppSummaryBox">
+          <div class="item-sub">Nenhum registro salvo para esta data.</div>
+        </div>
+        <div id="zeppHistory" class="muted mt8"></div>
+      </div>
+
+      <div class="card">
+        <h2>Calendário de Treino <span class="pill pill-gold" id="calMonthLabel"></span></h2>
+        <p class="muted">O sistema marca <strong>✓ Treinou</strong> ao concluir hoje. Toque em um dia para abrir o menu interno e confirmar alteração (com soma/desconto de XP).</p>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="row mt8" style="flex-wrap:wrap">
+          <span class="pill pill-ok">✓ Treinou</span>
+          <span class="pill pill-bad">✕ Falhou (-25 XP)</span>
+          <span class="pill" style="border-color:var(--purple);color:#d8b4fe;background:rgba(157,78,221,0.18)">Z Descanso</span>
+          <button class="btn-ghost btn-sm" style="margin-left:auto" onclick="markTodayRest()">Descansar Hoje</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Plano de Treino em Casa (A / B / C / D)</h2>
+        <div class="sub-tabs" id="workoutTabs"></div>
+        <div id="workoutContent"></div>
+
+        <div class="cardio-box">
+          <div style="font-size:12px;font-weight:800;color:var(--cyan);margin-bottom:6px">Cardio Diário (opcional todo dia)</div>
+          <div class="row">
+            <div class="col">
+              <select id="cardioType" onchange="updateCardioPreview()">
+                <option value="none">Sem cardio extra</option>
+                <option value="caminhada">Caminhada (+20 XP VIT)</option>
+                <option value="boxe">Boxe / Saco de pancada (+30 XP FOR)</option>
+              </select>
+            </div>
+            <div class="pill pill-gold" id="cardioXpPreview">+0 XP</div>
+          </div>
+        </div>
+
+        <button class="btn-gold mt8" style="width:100%" onclick="markTodayTrained()">Concluir & Marcar Hoje no Calendário</button>
+      </div>
+    </section>
+
+    <!-- ABA 4: DIETA & CALCULADORA -->
+    <section id="tab-dieta" class="tab-pane">
+      <div class="card">
+        <h2>Meta Diária <span class="pill pill-pink" id="kcalBadge">0 / 1305 kcal</span></h2>
+        <div class="bar"><div class="bar-fill" id="kcalBar" style="width:0%"></div></div>
+        <div class="row mt8">
+          <div class="col"><label>Meta kcal/dia</label><input id="kcalGoal" type="number" value="1305" onchange="updateKcalGoal()" /></div>
+          <div class="col"><label>Proteína hoje</label><input id="protSummary" readonly value="0 g" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Calculadora Inteligente de Alimento</h2>
+        <p class="muted" style="margin-bottom:8px">Escolha o alimento e a quantidade (gramas ou porção) — o sistema calcula calorias e proteína sozinho.</p>
+        <div class="row">
+          <div class="col">
+            <label>Alimento</label>
+            <select id="calcFood" onchange="previewCalc()"></select>
+          </div>
+          <div class="col">
+            <label>Período</label>
+            <select id="calcPeriod">
+              <option>Almoço</option>
+              <option>Lanche da tarde</option>
+              <option>Jantar</option>
+              <option>Café / Extra</option>
+            </select>
+          </div>
+        </div>
+        <div class="row mt8">
+          <div class="col">
+            <label>Modo de medida</label>
+            <select id="calcMode" onchange="toggleCalcMode(); previewCalc()">
+              <option value="portion">Porção rápida (P / M / G)</option>
+              <option value="grams">Gramas / ml exato</option>
+            </select>
+          </div>
+          <div class="col" id="portionWrap">
+            <label>Tamanho</label>
+            <select id="calcPortion" onchange="previewCalc()">
+              <option value="0.6">Pequena (~60%)</option>
+              <option value="1" selected>Média (padrão)</option>
+              <option value="1.5">Grande (~150%)</option>
+            </select>
+          </div>
+          <div class="col" id="gramsWrap" style="display:none">
+            <label>Quantidade (g ou ml)</label>
+            <input id="calcGrams" type="number" value="150" oninput="previewCalc()" />
+          </div>
+        </div>
+        <div class="calc-preview" id="calcPreview"></div>
+        <button class="btn-cyan mt8" style="width:100%" onclick="addCalculatedMeal()">+ Adicionar Refeição Calculada (+10 XP VIT)</button>
+      </div>
+
+      <div class="card">
+        <h2>Atalho Dieta (Dias 1–15)</h2>
+        <select id="dietDaySelect" onchange="renderDietDay()"></select>
+        <div id="dietDayBox" class="mt8"></div>
+      </div>
+
+      <div class="card">
+        <h2>Refeições de Hoje</h2>
+        <div id="mealList"></div>
+      </div>
+    </section>
+
+    <!-- ABA 5: FINANÇAS (ESTILO BUCKME / LEONIDA) -->
+    <section id="tab-financas" class="tab-pane">
+      <div class="buckme-shell">
+        <div class="buckme-topbar">
+          <div class="buckme-logo">
+            <span class="buckme-b">b</span>
+            <span>buckme</span>
+          </div>
+          <div class="row" style="gap:8px">
+            <span class="pill" style="background:rgba(91,33,182,0.12);color:#5b21b6;border-color:rgba(91,33,182,0.28)" id="finTotalAll">Total: R$ 0,00</span>
+            <div class="buckme-avatars">
+              <div class="buckme-av">LC</div>
+              <div class="buckme-av alt">VC</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartão Buckme (evolui conforme o saldo) -->
+        <div class="buckme-card" id="buckmeCard">
+          <div class="buckme-card-top">
+            <div>
+              <div>buckme</div>
+              <div class="buckme-tier-label" id="buckmeTierLabel">STANDARD</div>
+            </div>
+            <span>•• 2026</span>
+          </div>
+          <div class="buckme-balance" id="finBank">R$ 0,00</div>
+          <div class="buckme-chip" id="buckmeLimitChip">💳 Limite de R$ 2.000</div>
+        </div>
+
+        <!-- Ações rápidas estilo Buckme Premium -->
+        <div class="buckme-actions">
+          <button class="buckme-action-btn primary" onclick="quickFinanceAction('essencial')">Pagar alguém / Gasto</button>
+          <button class="buckme-action-btn" onclick="quickFinanceAction('transferencia')">Transferência</button>
+          <button class="buckme-action-btn" onclick="document.getElementById('finHistoryCard').scrollIntoView({behavior:'smooth'})">Ver transações</button>
+        </div>
+
+        <!-- Poupança Família (Upgrade automático de meta!) -->
+        <div class="buckme-vault">
+          <div class="buckme-vault-mascot" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+              <rect x="8" y="10" width="28" height="30" rx="10" fill="#ede9fe" stroke="#5b21b6" stroke-width="2.5"/>
+              <circle cx="19" cy="22" r="2.2" fill="#1f2937"/>
+              <circle cx="29" cy="22" r="2.2" fill="#1f2937"/>
+              <path d="M19 30c2.2-2.2 7.8-2.2 10 0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="37" cy="35" r="6" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="buckme-vault-val" id="finBox">R$ 0,00</div>
+          <div class="buckme-vault-bar">
+            <div class="buckme-vault-fill" id="finBoxBar" style="width:0%"></div>
+          </div>
+          <div class="buckme-vault-meta" id="finBoxMeta">R$ 0,00 de R$ 100,00 (0%)</div>
+          <div class="buckme-vault-pill" id="finBoxPill">🏠 Poupança família • Nível 1</div>
+        </div>
+
+        <!-- Dinheirinho Verde (Carteira Física) -->
+        <div class="buckme-cash-strip">
+          <div class="row" style="gap:10px">
+            <svg width="40" height="28" viewBox="0 0 48 32" fill="none" aria-hidden="true">
+              <rect x="2" y="8" width="38" height="20" rx="4" fill="#16a34a" stroke="#bbf7d0" stroke-width="1.8"/>
+              <rect x="6" y="4" width="38" height="20" rx="4" fill="#22c55e" stroke="#dcfce7" stroke-width="1.8"/>
+              <circle cx="25" cy="14" r="5" fill="#15803d" stroke="#bbf7d0" stroke-width="1.5"/>
+            </svg>
+            <div>
+              <div style="font-size:11px;font-weight:800;opacity:0.9">Carteira física (dinheiro vivo)</div>
+              <div class="buckme-cash-val" id="finCash">R$ 0,00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Resumo Mensal <input type="month" id="finMonth" style="width:auto;padding:4px 8px;font-size:12px" onchange="renderFinance()" /></h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">Entradas (Mês)</div><div class="v" style="color:#d8b4fe" id="finIn">R$ 0,00</div></div>
+          <div class="kpi"><div class="k">Essencial (Mês)</div><div class="v" style="color:var(--cyan)" id="finEss">R$ 0,00</div></div>
+        </div>
+        <div class="kpi">
+          <div class="k">Impulso (Mês)</div>
+          <div class="v" style="color:var(--bad)" id="finWaste">R$ 0,00</div>
+        </div>
+        <div class="item-sub mt8" id="finEfficiency">Eficiência financeira: --</div>
+        <div class="bar mt8"><div class="bar-fill" id="finEffBar" style="width:0%"></div></div>
+      </div>
+
+      <div class="card" id="finFormCard">
+        <h2>Novo Lançamento</h2>
+        <div class="row">
+          <div class="col">
+            <label>Tipo de lançamento</label>
+            <select id="finType" onchange="onFinTypeChange()">
+              <option value="essencial">Essencial (Gasto)</option>
+              <option value="desperdicio">Desperdício / Impulso (Gasto)</option>
+              <option value="entrada">Entrada (Ganho)</option>
+              <option value="transferencia">Transferência (Sacar / Guardar)</option>
+            </select>
+          </div>
+          <div class="col"><label>Valor (R$)</label><input id="finAmount" type="number" step="0.01" placeholder="50.00" /></div>
+        </div>
+
+        <div id="sourceWrap" class="mt8">
+          <label>Origem do gasto / entrada (obrigatório)</label>
+          <select id="finSource">
+            <option value="">Selecione: Carteira ou Buckme...</option>
+            <option value="cash">Carteira (Dinheiro físico)</option>
+            <option value="bank">Banco Buckme (Digital)</option>
+          </select>
+        </div>
+
+        <div id="transferWrap" class="mt8" style="display:none">
+          <label>Rota da transferência</label>
+          <select id="finTransferRoute">
+            <option value="bank_to_cash">Buckme → Carteira (Sacar físico)</option>
+            <option value="cash_to_bank">Carteira → Buckme (Depositar digital)</option>
+            <option value="bank_to_box">Buckme → Poupança família</option>
+            <option value="cash_to_box">Carteira → Poupança família</option>
+            <option value="box_to_bank">Poupança família → Buckme</option>
+            <option value="box_to_cash">Poupança família → Carteira</option>
+          </select>
+        </div>
+
+        <label class="mt8">Descrição</label><input id="finDesc" placeholder="Ex.: Mercado / Lanche fora / Saque ATM" />
+
+        <div class="quiz-box" id="impulseQuiz">
+          <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px">Não sabe se foi impulso? Responda rápido:</div>
+          <label class="check-row" style="font-size:12px;color:var(--text)"><input type="checkbox" id="imp1" onchange="evalImpulse()" /> Já estava planejado antes de hoje?</label>
+          <label class="check-row" style="font-size:12px;color:var(--text)"><input type="checkbox" id="imp2" onchange="evalImpulse()" /> Eu realmente precisava disso hoje (não dá para esperar 48h)?</label>
+          <label class="check-row" style="font-size:12px;color:var(--text)"><input type="checkbox" id="imp3" onchange="evalImpulse()" /> Não foi movido por fome, cansaço, tédio ou promoção?</label>
+          <div class="item-sub mt8" id="impulseResult">Marque as opções acima para classificar automaticamente.</div>
+        </div>
+
+        <button class="btn-gold mt8" style="width:100%" onclick="addFinance()">Registrar Lançamento</button>
+      </div>
+
+      <div class="card" id="finHistoryCard">
+        <h2>Lançamentos do Mês</h2>
+        <div id="finList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Sincronização (Google Sheets)</h2>
+        <label>URL do App da Web (/exec)</label><input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveApiUrl()" />
+        <div class="row mt8">
+          <button class="btn-cyan col" onclick="syncUp()">Salvar na Nuvem</button>
+          <button class="btn-ghost col" onclick="syncDown()">Puxar da Nuvem</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Menu Interno do Calendário -->
+  <div class="modal-backdrop" id="calModal" onclick="if(event.target===this)closeCalModal()">
+    <div class="modal-card">
+      <div class="row" style="justify-content:space-between">
+        <div style="font-weight:900;font-size:15px;color:var(--cyan)" id="calModalTitle">Dia</div>
+        <button class="btn-ghost mini-btn" onclick="closeCalModal()">✕</button>
+      </div>
+      <div class="muted mt8" id="calModalSub">Selecione o status do dia e aperte OK.</div>
+      <button class="choice-btn" id="optTrained" onclick="selectCalOption('trained')">✓ Treinou (+25 XP FOR)</button>
+      <button class="choice-btn" id="optMissed" onclick="selectCalOption('missed')">✕ Falhou (-25 XP)</button>
+      <button class="choice-btn" id="optRest" onclick="selectCalOption('rest')">Z Descanso (0 XP)</button>
+      <button class="choice-btn" id="optClear" onclick="selectCalOption('clear')">• Sem marcação</button>
+      <div class="row mt12">
+        <button class="btn-ghost col" onclick="closeCalModal()">Cancelar</button>
+        <button class="btn-cyan col" onclick="confirmCalModal()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('rotina', this)"><span class="ico">🌴</span><span>Rotina</span></button>
+    <button class="nav-btn" onclick="switchTab('quests', this)"><span class="ico">🎯</span><span>Quests</span></button>
+    <button class="nav-btn" onclick="switchTab('fitness', this)"><span class="ico">💪</span><span>Fitness</span></button>
+    <button class="nav-btn" onclick="switchTab('dieta', this)"><span class="ico">🍽️</span><span>Dieta</span></button>
+    <button class="nav-btn" onclick="switchTab('financas', this)"><span class="ico">💸</span><span>Finanças</span></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const TODAY = () => new Date().toISOString().slice(0, 10);
+    const THIS_MONTH = () => new Date().toISOString().slice(0, 7);
+
+    // Degraus automáticos da Caixinha (Poupança família)
+    const VAULT_STEPS = [100, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000, 2000000];
+
+    const FOOD_DB = [
+      { id: "arroz", name: "Arroz branco cozido", kcal100: 128, prot100: 2.5, stdG: 165, unit: "g" },
+      { id: "arroz_int", name: "Arroz integral cozido", kcal100: 124, prot100: 2.6, stdG: 150, unit: "g" },
+      { id: "feijao", name: "Feijão cozido", kcal100: 76, prot100: 4.8, stdG: 140, unit: "g" },
+      { id: "lentilha", name: "Lentilha cozida", kcal100: 93, prot100: 6.3, stdG: 120, unit: "g" },
+      { id: "frango", name: "Frango grelhado / peito", kcal100: 159, prot100: 32, stdG: 140, unit: "g" },
+      { id: "carne_moida", name: "Carne moída (patinho)", kcal100: 185, prot100: 27, stdG: 130, unit: "g" },
+      { id: "bife", name: "Bife grelhado (magro)", kcal100: 195, prot100: 29, stdG: 130, unit: "g" },
+      { id: "tilapia", name: "Peixe grelhado (tilápia)", kcal100: 128, prot100: 26, stdG: 155, unit: "g" },
+      { id: "salmao", name: "Salmão grelhado", kcal100: 206, prot100: 22, stdG: 140, unit: "g" },
+      { id: "macarrao", name: "Macarrão cozido", kcal100: 158, prot100: 5.5, stdG: 200, unit: "g" },
+      { id: "mandioca", name: "Mandioca (aipim) cozida", kcal100: 125, prot100: 0.6, stdG: 210, unit: "g" },
+      { id: "batata_doce", name: "Batata-doce cozida", kcal100: 77, prot100: 0.6, stdG: 300, unit: "g" },
+      { id: "batata_baroa", name: "Batata baroa / mandioquinha", kcal100: 80, prot100: 0.9, stdG: 300, unit: "g" },
+      { id: "inhame", name: "Inhame cozido", kcal100: 97, prot100: 1.5, stdG: 220, unit: "g" },
+      { id: "pao_int", name: "Pão de forma integral (2 fatias = 50g)", kcal100: 250, prot100: 9, stdG: 50, unit: "g" },
+      { id: "pao_frances", name: "Pão francês (1 un = 50g)", kcal100: 290, prot100: 8, stdG: 50, unit: "g" },
+      { id: "tapioca", name: "Tapioca (goma hidratada)", kcal100: 240, prot100: 0.2, stdG: 60, unit: "g" },
+      { id: "ovo", name: "Ovo cozido/mexido (1 un = 50g)", kcal100: 155, prot100: 13, stdG: 100, unit: "g" },
+      { id: "whey", name: "Whey protein", kcal100: 400, prot100: 75, stdG: 30, unit: "g" },
+      { id: "aveia", name: "Aveia em flocos", kcal100: 389, prot100: 14, stdG: 20, unit: "g" },
+      { id: "iogurte", name: "Iogurte desnatado", kcal100: 40, prot100: 3.5, stdG: 300, unit: "ml" },
+      { id: "leite_desn", name: "Leite desnatado", kcal100: 35, prot100: 3.3, stdG: 300, unit: "ml" },
+      { id: "atum", name: "Atum light (escorrido)", kcal100: 116, prot100: 26, stdG: 75, unit: "g" },
+      { id: "banana", name: "Banana prata", kcal100: 98, prot100: 1.3, stdG: 90, unit: "g" },
+      { id: "melao", name: "Melão", kcal100: 29, prot100: 0.7, stdG: 200, unit: "g" },
+      { id: "morango", name: "Morango", kcal100: 30, prot100: 0.9, stdG: 200, unit: "g" },
+      { id: "mamao", name: "Mamão", kcal100: 40, prot100: 0.5, stdG: 135, unit: "g" },
+      { id: "abacaxi", name: "Abacaxi", kcal100: 48, prot100: 0.9, stdG: 150, unit: "g" },
+      { id: "requeijao", name: "Requeijão light", kcal100: 170, prot100: 10, stdG: 20, unit: "g" },
+      { id: "cottage", name: "Queijo cottage", kcal100: 98, prot100: 11, stdG: 40, unit: "g" }
+    ];
+
+    const DIET_DAYS = [
+      { d: 1, alm: "Arroz 165g, feijão 140g, frango 140g", lan: "Whey 30g, aveia 15g, melão 300g", jan: "Mandioca 210g, frango 140g" },
+      { d: 2, alm: "Macarrão 200g, carne moída 130g", lan: "Pão integral, frango 60g + requeijão 20g, morango 205g", jan: "Arroz 165g, feijão 140g, frango 140g" },
+      { d: 3, alm: "Arroz 165g, lentilha 120g, bife 130g", lan: "Torrada 4 un, queijo branco 40g, melão 100g", jan: "Mandioca 210g, frango 140g" },
+      { d: 4, alm: "Arroz 165g, milho 110g, tilápia 155g", lan: "Leite desnatado 300ml, banana 85g, aveia 20g", jan: "Macarrão 200g, carne moída 130g" },
+      { d: 5, alm: "Arroz 225g, salmão 140g", lan: "Iogurte 300ml, granola 20g, mamão 135g", jan: "Inhame 225g, frango 140g" },
+      { d: 6, alm: "Batata-doce 345g, frango 140g", lan: "Pão francês, ovos mexidos, requeijão 15g", jan: "Arroz 165g, feijão 140g, tilápia 155g" },
+      { d: 7, alm: "Batata baroa 335g, bife 130g", lan: "Pão integral 2 fatias, atum 75g, requeijão 30g", jan: "Macarrão 200g, frango 140g" },
+      { d: 8, alm: "Arroz 165g, quinoa 25g, salmão 140g", lan: "Torrada 4 un, cottage 35g, aveia 15g, melão 165g", jan: "Arroz 165g, ervilha 115g, frango 140g" },
+      { d: 9, alm: "Mandioca 210g, bife 130g", lan: "Tapioca 60g, carne moída light 50g", jan: "Macarrão 200g, frango 140g" },
+      { d: 10, alm: "Mandioca 210g, bife 130g", lan: "Tapioca 60g, carne moída light 50g", jan: "Macarrão 200g, frango 140g" },
+      { d: 11, alm: "Arroz 165g, lentilha 120g, frango 140g", lan: "Aveia 30g, whey 30g, banana 40g", jan: "Arroz 165g, feijão 140g, frango 140g" },
+      { d: 12, alm: "Arroz 220g, bife 130g", lan: "Leite 300ml, mamão 130g, whey 30g", jan: "Arroz 165g, quinoa 25g, tilápia 155g" },
+      { d: 13, alm: "Batata-doce 345g, frango 140g", lan: "Uva 110g, abacaxi 125g, iogurte 300ml", jan: "Mandioquinha 335g, carne moída 130g" },
+      { d: 14, alm: "Macarrão 200g, tilápia 155g", lan: "Torrada 4 un, omelete 2 ovos", jan: "Arroz 165g, feijão 140g, frango 140g" },
+      { d: 15, alm: "Batata baroa 335g, bife 130g", lan: "Iogurte 300ml, pera 100g, aveia 15g", jan: "Inhame 220g, frango 140g" }
+    ];
+
+    const WORKOUTS = [
+      { id: "A", title: "Dia 1 • Força A", items: ["Agachamento barra modular 4x10–12", "Afundo/búlgaro 3–4x10", "Stiff barra 4x8–12", "Elevação quadril 4x12", "Panturrilha 4x15"] },
+      { id: "B", title: "Dia 2 • Boxe & Cardio", items: ["Aquecimento 5–8 min", "Saco de box 6–10x 1min/45s", "Prancha 3x30s", "Infra & supra 3–4x15"] },
+      { id: "C", title: "Dia 3 • Força B", items: ["Flexão apoio 4x", "Remada curvada 4x10–12", "Desenvolvimento 4x10–12", "Barra fixa (negativas)", "Tríceps 3–4x10–12", "Hand grip 2–3x"] },
+      { id: "D", title: "Dia 4 • Recuperação", items: ["Caminhada em jejum 20–40 min", "Tabata adaptado sem salto", "Alongamento 5 min"] }
+    ];
+
+    const DEFAULT_STATE = () => ({
+      level: 1, xp: 0, gold: 0, streak: 0, stats: { FOR: 1, VIT: 1, INT: 1, RIC: 1 },
+      waterMl: 0, waterGoal: 2625, lastDailyDate: TODAY(), heightCm: 175, currentWeight: 75, kcalGoal: 1305, apiUrl: "",
+      wallets: { cash: 0, bank: 0, box: 0 },
+      dailies: [
+        { id: "d1", title: "Caminhada / cardio", xp: 25, attr: "FOR", done: false },
+        { id: "d2", title: "Registrar gastos", xp: 20, attr: "RIC", done: false },
+        { id: "d3", title: "Guardar na caixinha", xp: 30, attr: "RIC", done: false },
+        { id: "d4", title: "Descanso / sono", xp: 15, attr: "VIT", done: false }
+      ],
+      quests: [{ id: "q_ex", title: "Geral na casa", xp: 60, penalty: 15, lastActionDate: TODAY(), lastPenaltyDate: "", completed: false, steps: [{ text: "Quarto", done: false }, { text: "Cozinha", done: false }, { text: "Quintal", done: false }] }],
+      weights: [],
+      meals: [],
+      finances: [],
+      trainingLog: {},
+      trainingPenalized: {},
+      workoutChecks: {},
+      cardioHistory: [],
+      zeppLog: {},
+      zeppRewardedDates: {}
+    });
+
+    let state = loadState(), activeWorkout = "A";
+    let modalDateStr = "", modalSelectedOption = "clear";
+
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("leonida_os_v3") || "{}");
+        const merged = Object.assign(DEFAULT_STATE(), parsed);
+        merged.wallets = Object.assign({ cash: 0, bank: 0, box: 0 }, parsed.wallets || {});
+        merged.zeppLog = parsed.zeppLog || {};
+        merged.zeppRewardedDates = parsed.zeppRewardedDates || {};
+        return merged;
+      } catch (e) { return DEFAULT_STATE(); }
+    }
+    function saveState() { localStorage.setItem("leonida_os_v3", JSON.stringify(state)); }
+    function showToast(m) {
+      const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show");
+      clearTimeout(window.__t); window.__t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+    function rankFromLevel(lv) { return lv >= 25 ? "S" : lv >= 18 ? "A" : lv >= 12 ? "B" : lv >= 7 ? "C" : lv >= 4 ? "D" : "E"; }
+    function gainXP(n, attr) {
+      state.xp += n; state.gold += Math.max(1, Math.round(n / 2));
+      if (attr && state.stats[attr] !== undefined) state.stats[attr]++;
+      while (state.xp >= state.level * 100) { state.xp -= state.level * 100; state.level++; showToast(`LEVEL UP! LV ${state.level} (Rank ${rankFromLevel(state.level)})`); }
+      saveState(); renderHeader();
+    }
+    function loseXP(n) {
+      let rem = Math.max(0, Number(n || 0));
+      while (rem > 0) {
+        if (state.xp >= rem) { state.xp -= rem; rem = 0; }
+        else if (state.level > 1) { rem -= (state.xp + 1); state.level -= 1; state.xp = (state.level * 100) - 1; }
+        else { state.xp = 0; rem = 0; }
+      }
+      saveState(); renderHeader();
+    }
+    function manualDeductXP(n) { loseXP(n); showToast(`-${n} XP descontado manualmente.`); }
+    function recalcWaterGoal() {
+      const w = state.weights.length ? state.weights[state.weights.length - 1].weight : (state.currentWeight || 75);
+      state.currentWeight = w;
+      state.waterGoal = Math.round((w * 35) / 50) * 50;
+    }
+
+    function rolloverAndPenalties() {
+      const today = TODAY();
+      if (state.lastDailyDate !== today) {
+        state.dailies.forEach(d => d.done = false);
+        state.waterMl = 0;
+        state.lastDailyDate = today;
+      }
+      recalcWaterGoal();
+      checkAllPenalties(false);
+      saveState();
+    }
+
+    function checkAllPenalties(manual) {
+      const today = TODAY();
+      let qc = 0, tc = 0;
+      state.quests.forEach(q => {
+        if (!q.completed && q.steps.some(s => s.done) && q.lastActionDate < today && q.lastPenaltyDate !== today && q.penalty > 0) {
+          loseXP(q.penalty); q.lastPenaltyDate = today; qc++;
+        }
+      });
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      const yStr = y.toISOString().slice(0, 10);
+      if (y.getDay() !== 0 && !state.trainingLog[yStr] && !state.trainingPenalized[yStr]) {
+        state.trainingLog[yStr] = "missed";
+        state.trainingPenalized[yStr] = true;
+        loseXP(25);
+        tc++;
+      }
+      saveState();
+      renderQuests(); renderCalendar();
+      if (manual) showToast((qc || tc) ? `Penalidades: ${qc} quest(s), ${tc} falta(s) de treino.` : "Tudo em dia, sem penalidades!");
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function renderHeader() {
+      const need = state.level * 100;
+      document.getElementById("rankBadge").textContent = `RANK ${rankFromLevel(state.level)} • LV ${state.level}`;
+      document.getElementById("xpText").textContent = `${state.xp} / ${need} XP`;
+      document.getElementById("goldText").textContent = `💰 ${state.gold} pts`;
+      document.getElementById("xpBar").style.width = Math.min(100, Math.round(state.xp / need * 100)) + "%";
+      document.getElementById("streakBadge").textContent = `🔥 ${state.streak} dias`;
+      ["FOR","VIT","INT","RIC"].forEach(k => document.getElementById("stat" + k).textContent = state.stats[k]);
+    }
+
+    function renderDaily() {
+      recalcWaterGoal();
+      document.getElementById("waterBadge").textContent = `${state.waterMl} / ${state.waterGoal} ml`;
+      document.getElementById("waterFormulaText").textContent = `Meta calculada automaticamente: ${state.currentWeight.toFixed(1)} kg × 35 ml = ${state.waterGoal} ml/dia.`;
+      document.getElementById("waterBar").style.width = Math.min(100, Math.round(state.waterMl / state.waterGoal * 100)) + "%";
+      document.getElementById("dailyList").innerHTML = state.dailies.map(d =>
+        `<div class="item ${d.done ? "done" : ""}"><div class="row" style="justify-content:space-between"><div><div class="item-title">${d.title}</div><div class="item-sub">+${d.xp} XP • ${d.attr}</div></div><button class="${d.done ? "btn-ghost" : "btn-cyan"} btn-sm" onclick="toggleDaily('${d.id}')">${d.done ? "Feito ✓" : "Concluir"}</button></div></div>`
+      ).join("");
+    }
+    function toggleDaily(id) { const d = state.dailies.find(x => x.id === id); if (!d || d.done) return; d.done = true; gainXP(d.xp, d.attr); renderDaily(); }
+    function addWater(delta) { state.waterMl = Math.max(0, state.waterMl + delta); saveState(); renderDaily(); }
+
+    function addQuest() {
+      const title = document.getElementById("qTitle").value.trim(); if (!title) return;
+      const xp = Number(document.getElementById("qXP").value || 60), penalty = Number(document.getElementById("qPenalty").value || 15);
+      const lines = document.getElementById("qSteps").value.split("\n").map(s => s.trim()).filter(Boolean);
+      state.quests.unshift({ id: "q_" + Date.now(), title, xp, penalty, lastActionDate: TODAY(), lastPenaltyDate: "", completed: false, steps: (lines.length ? lines : [title]).map(text => ({ text, done: false })) });
+      document.getElementById("qTitle").value = ""; document.getElementById("qSteps").value = ""; saveState(); renderQuests();
+    }
+    function renderQuests() {
+      document.getElementById("questList").innerHTML = state.quests.map(q => {
+        const done = q.steps.filter(s => s.done).length, pct = Math.round(done / q.steps.length * 100);
+        return `<div class="item ${q.completed ? "done" : ""} ${q.lastPenaltyDate === TODAY() ? "penalty" : ""}"><div class="item-title">${q.title}</div><div class="item-sub">${done}/${q.steps.length} • +${q.xp} XP • -${q.penalty}/dia</div><div class="bar mt8"><div class="bar-fill" style="width:${pct}%"></div></div><div class="mt8">${q.steps.map((s, i) => `<label class="check-row"><input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleStep('${q.id}',${i})"/><span>${s.text}</span></label>`).join("")}</div></div>`;
+      }).join("");
+    }
+    function toggleStep(qid, i) {
+      const q = state.quests.find(x => x.id === qid); if (!q) return;
+      q.steps[i].done = !q.steps[i].done; q.lastActionDate = TODAY();
+      if (q.steps.every(s => s.done) && !q.completed) { q.completed = true; gainXP(q.xp, "INT"); showToast(`Quest concluída! +${q.xp} XP`); }
+      saveState(); renderQuests();
+    }
+
+    function saveProfileMetric() { state.heightCm = Number(document.getElementById("fitHeight").value || 175); saveState(); renderFitness(); }
+    function logWeight() {
+      const w = Number(document.getElementById("fitWeight").value); if (!w || w < 30 || w > 300) return showToast("Informe um peso válido.");
+      const idx = state.weights.findIndex(x => x.date === TODAY());
+      if (idx >= 0) state.weights[idx].weight = w; else state.weights.push({ date: TODAY(), weight: w });
+      state.weights.sort((a, b) => a.date.localeCompare(b.date));
+      recalcWaterGoal(); document.getElementById("fitWeight").value = ""; gainXP(15, "VIT");
+      renderFitness(); renderDaily(); showToast(`Peso atualizado! Meta de água: ${state.waterGoal} ml/dia`);
+    }
+
+    // Registro Manual do Relógio (Zepp)
+    function initZeppManual() {
+      const dateEl = document.getElementById("zeppDate");
+      if (!dateEl) return;
+      if (!dateEl.value) dateEl.value = TODAY();
+      if (!state.zeppLog) state.zeppLog = {};
+      if (!state.zeppRewardedDates) state.zeppRewardedDates = {};
+      loadZeppDateIntoForm();
+      renderZeppHistory();
+    }
+    function setZeppYesterday() {
+      const y = new Date();
+      y.setDate(y.getDate() - 1);
+      document.getElementById("zeppDate").value = y.toISOString().slice(0, 10);
+      loadZeppDateIntoForm();
+    }
+    function loadZeppDateIntoForm() {
+      const dateStr = document.getElementById("zeppDate").value || TODAY();
+      const rec = (state.zeppLog && state.zeppLog[dateStr]) || null;
+      document.getElementById("zeppSteps").value = rec && rec.steps !== "" ? rec.steps : "";
+      document.getElementById("zeppKcal").value = rec && rec.active_kcal !== "" ? rec.active_kcal : "";
+      document.getElementById("zeppSleepScore").value = (rec && rec.sleep_hours !== null && rec.sleep_hours !== undefined && rec.sleep_hours !== "") ? rec.sleep_hours : "";
+      renderZeppSummary(dateStr, rec);
+    }
+    function renderZeppSummary(dateStr, rec) {
+      const box = document.getElementById("zeppSummaryBox");
+      const badge = document.getElementById("zeppStatusBadge");
+      if (!box || !badge) return;
+      if (!rec) {
+        badge.textContent = "Sem registro";
+        box.innerHTML = `<div class="item-sub">Nenhum registro salvo para <strong>${dateStr}</strong>.</div>`;
+        return;
+      }
+      const sleepTxt = (rec.sleep_hours !== "" && rec.sleep_hours !== null && rec.sleep_hours !== undefined)
+        ? `${rec.sleep_hours}/100 ${Number(rec.sleep_hours) >= 70 ? "✓ Boa noite" : ""}`
+        : "Indefinido";
+      badge.textContent = (rec.sleep_hours !== "" && Number(rec.sleep_hours) >= 70) ? "Sono ✓" : "Registrado";
+      box.innerHTML = `<div class="item-sub"><strong>${dateStr}</strong> • Passos: <strong>${Number(rec.steps || 0).toLocaleString("pt-BR")}</strong> • Calorias: <strong>${Number(rec.active_kcal || 0).toLocaleString("pt-BR")}</strong> • Sono: <strong>${sleepTxt}</strong></div>`;
+    }
+    function saveZeppManual() {
+      const dateStr = document.getElementById("zeppDate").value || TODAY();
+      const stepsRaw = document.getElementById("zeppSteps").value.trim();
+      const kcalRaw = document.getElementById("zeppKcal").value.trim();
+      const sleepRaw = document.getElementById("zeppSleepScore").value.trim();
+      if (stepsRaw === "" && kcalRaw === "" && sleepRaw === "") return showToast("Preencha pelo menos um dos campos.");
+
+      if (!state.zeppLog) state.zeppLog = {};
+      if (!state.zeppRewardedDates) state.zeppRewardedDates = {};
+
+      const rec = {
+        date: dateStr,
+        steps: stepsRaw === "" ? 0 : Number(stepsRaw),
+        active_kcal: kcalRaw === "" ? 0 : Number(kcalRaw),
+        sleep_hours: sleepRaw === "" ? "" : Number(sleepRaw)
+      };
+      state.zeppLog[dateStr] = rec;
+
+      let xpMsg = "";
+      if (sleepRaw !== "" && Number(sleepRaw) >= 70 && !state.zeppRewardedDates[dateStr]) {
+        state.zeppRewardedDates[dateStr] = true;
+        gainXP(15, "VIT");
+        xpMsg = " (+15 XP Sono!)";
+      }
+
+      saveState();
+      renderZeppSummary(dateStr, rec);
+      renderZeppHistory();
+      postToSheets({
+        action: "wearableSync",
+        token: "leonida-iphone-2026",
+        date: rec.date,
+        steps: rec.steps,
+        active_kcal: rec.active_kcal,
+        sleep_hours: rec.sleep_hours === "" ? 0 : rec.sleep_hours
+      });
+      showToast(`Relógio salvo em ${dateStr}!${xpMsg}`);
+    }
+    function clearZeppDate() {
+      const dateStr = document.getElementById("zeppDate").value || TODAY();
+      if (state.zeppLog && state.zeppLog[dateStr]) {
+        delete state.zeppLog[dateStr];
+        saveState();
+      }
+      loadZeppDateIntoForm();
+      renderZeppHistory();
+      showToast(`Registro de ${dateStr} limpo.`);
+    }
+    function renderZeppHistory() {
+      const el = document.getElementById("zeppHistory");
+      if (!el || !state.zeppLog) return;
+      const keys = Object.keys(state.zeppLog).sort().slice(-5).reverse();
+      if (!keys.length) { el.innerHTML = ""; return; }
+      el.innerHTML = keys.map(k => {
+        const r = state.zeppLog[k];
+        const s = (r.sleep_hours !== "" && r.sleep_hours !== null && r.sleep_hours !== undefined) ? `Sono ${r.sleep_hours}` : "Sono indef.";
+        return `${k}: <strong>${Number(r.steps || 0).toLocaleString("pt-BR")}</strong> passos • ${Number(r.active_kcal || 0)} kcal • ${s}`;
+      }).join("<br/>");
+    }
+
+    function renderFitness() {
+      document.getElementById("fitHeight").value = state.heightCm;
+      if (state.weights.length) {
+        const last = state.weights[state.weights.length - 1], first = state.weights[0], h = state.heightCm / 100, imc = last.weight / (h * h);
+        document.getElementById("imcVal").textContent = imc.toFixed(1);
+        document.getElementById("imcClass").textContent = imc < 18.5 ? "Abaixo" : imc < 25 ? "Normal" : imc < 30 ? "Sobrepeso" : "Obesidade";
+        document.getElementById("weightDelta").textContent = (last.weight - first.weight >= 0 ? "+" : "") + (last.weight - first.weight).toFixed(1) + " kg";
+        document.getElementById("weightLast").textContent = `${last.weight.toFixed(1)} kg (${last.date})`;
+        document.getElementById("weightHistory").innerHTML = state.weights.slice(-5).reverse().map(x => `${x.date}: <strong>${x.weight.toFixed(1)} kg</strong>`).join(" • ");
+      }
+      document.getElementById("workoutTabs").innerHTML = WORKOUTS.map(w => `<button class="${w.id === activeWorkout ? "btn-cyan" : "btn-ghost"} btn-sm" onclick="activeWorkout='${w.id}';renderFitness()">${w.id}</button>`).join("");
+      const cur = WORKOUTS.find(w => w.id === activeWorkout);
+      const checkedCount = cur.items.filter((_, idx) => !!(state.workoutChecks && state.workoutChecks[`${cur.id}_${idx}`])).length;
+      document.getElementById("workoutContent").innerHTML = `
+        <div class="item">
+          <div class="row" style="justify-content:space-between">
+            <div class="item-title">${cur.title}</div>
+            <span class="pill">${checkedCount}/${cur.items.length} feitos</span>
+          </div>
+          <div class="mt8">
+            ${cur.items.map((item, idx) => {
+              const key = `${cur.id}_${idx}`;
+              const checked = !!(state.workoutChecks && state.workoutChecks[key]);
+              return `<label class="check-row"><input type="checkbox" ${checked ? "checked" : ""} onchange="toggleWorkoutCheck('${key}')"/><span>${item}</span></label>`;
+            }).join("")}
+          </div>
+        </div>`;
+      updateCardioPreview();
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const now = new Date(), year = now.getFullYear(), month = now.getMonth();
+      const monthNames = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+      document.getElementById("calMonthLabel").textContent = `${monthNames[month]} ${year}`;
+      const firstDay = new Date(year, month, 1).getDay(), daysInMonth = new Date(year, month + 1, 0).getDate();
+      const heads = ["D","S","T","Q","Q","S","S"].map(h => `<div class="cal-head">${h}</div>`).join("");
+      let cells = heads;
+      for (let i = 0; i < firstDay; i++) cells += `<div class="cal-day empty"></div>`;
+      const todayStr = TODAY();
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const st = state.trainingLog[dateStr] || "";
+        const sym = st === "trained" ? "✓" : st === "missed" ? "✕" : st === "rest" ? "Z" : "";
+        const cls = [st, dateStr === todayStr ? "today" : ""].filter(Boolean).join(" ");
+        cells += `<div class="cal-day ${cls}" onclick="openCalModal('${dateStr}')"><span>${d}</span><span class="dot">${sym}</span></div>`;
+      }
+      document.getElementById("calGrid").innerHTML = cells;
+    }
+
+    function openCalModal(dateStr) {
+      modalDateStr = dateStr;
+      const cur = state.trainingLog[dateStr] || "clear";
+      modalSelectedOption = cur;
+      const isPast = dateStr < TODAY();
+      document.getElementById("calModalTitle").textContent = `Dia ${dateStr}`;
+      document.getElementById("calModalSub").textContent = isPast
+        ? "Dia anterior — confirme apenas se quiser alterar manualmente."
+        : "Escolha o status do dia e aperte OK.";
+      highlightModalOption();
+      document.getElementById("calModal").classList.add("open");
+    }
+    function selectCalOption(opt) { modalSelectedOption = opt; highlightModalOption(); }
+    function highlightModalOption() {
+      const map = { trained: "optTrained", missed: "optMissed", rest: "optRest", clear: "optClear" };
+      Object.values(map).forEach(id => document.getElementById(id).classList.remove("selected"));
+      if (map[modalSelectedOption]) document.getElementById(map[modalSelectedOption]).classList.add("selected");
+    }
+    function closeCalModal() { document.getElementById("calModal").classList.remove("open"); }
+    function confirmCalModal() {
+      const dateStr = modalDateStr;
+      const prev = state.trainingLog[dateStr] || "";
+      const next = modalSelectedOption;
+      if (next === "clear") {
+        delete state.trainingLog[dateStr];
+        showToast(`${dateStr}: marcação removida.`);
+      } else {
+        state.trainingLog[dateStr] = next;
+        if (next === "trained" && prev !== "trained") {
+          state.streak += 1;
+          gainXP(25, "FOR");
+          showToast(`${dateStr}: Treinou (+25 XP FOR).`);
+        } else if (next === "missed" && prev !== "missed") {
+          loseXP(25);
+          state.trainingPenalized[dateStr] = true;
+          showToast(`${dateStr}: Falhou (-25 XP).`);
+        } else if (next === "rest") {
+          showToast(`${dateStr}: Descanso (Z).`);
+        }
+      }
+      saveState(); renderCalendar(); closeCalModal();
+    }
+
+    function toggleWorkoutCheck(key) {
+      if (!state.workoutChecks) state.workoutChecks = {};
+      state.workoutChecks[key] = !state.workoutChecks[key];
+      saveState(); renderFitness();
+    }
+    function updateCardioPreview() {
+      const type = (document.getElementById("cardioType") || {}).value || "none";
+      const xp = type === "boxe" ? 30 : type === "caminhada" ? 20 : 0;
+      const el = document.getElementById("cardioXpPreview");
+      if (el) el.textContent = `+${xp} XP`;
+    }
+    function markTodayRest() {
+      const t = TODAY();
+      state.trainingLog[t] = "rest";
+      saveState(); renderCalendar();
+      showToast("Hoje marcado como Descanso (Z).");
+    }
+    function markTodayTrained() {
+      const t = TODAY();
+      const cur = WORKOUTS.find(w => w.id === activeWorkout);
+      const checkedCount = cur ? cur.items.filter((_, idx) => !!(state.workoutChecks && state.workoutChecks[`${cur.id}_${idx}`])).length : 0;
+      const cardioType = (document.getElementById("cardioType") || {}).value || "none";
+      const exerciseXp = checkedCount * 10;
+      let totalXp = exerciseXp;
+
+      if (state.trainingLog[t] !== "trained") { state.trainingLog[t] = "trained"; state.streak += 1; totalXp += 40; }
+      if (cardioType !== "none") {
+        const cXp = cardioType === "boxe" ? 30 : 20;
+        const attr = cardioType === "boxe" ? "FOR" : "VIT";
+        totalXp += cXp;
+        if (!state.cardioHistory) state.cardioHistory = [];
+        state.cardioHistory.unshift({ date: t, type: cardioType, xp: cXp });
+        gainXP(cXp, attr);
+      }
+      const mainXp = totalXp - (cardioType === "boxe" ? 30 : cardioType === "caminhada" ? 20 : 0);
+      if (mainXp > 0) gainXP(mainXp, "FOR");
+      if (cur && state.workoutChecks) cur.items.forEach((_, idx) => { delete state.workoutChecks[`${cur.id}_${idx}`]; });
+      saveState(); renderFitness();
+      showToast(`Concluído! ${checkedCount} exercício(s) marcados • +${totalXp} XP`);
+    }
+
+    // Calculadora de alimentos
+    function initFoodCalc() { document.getElementById("calcFood").innerHTML = FOOD_DB.map(f => `<option value="${f.id}">${f.name}</option>`).join(""); previewCalc(); }
+    function toggleCalcMode() {
+      const mode = document.getElementById("calcMode").value;
+      document.getElementById("portionWrap").style.display = mode === "portion" ? "block" : "none";
+      document.getElementById("gramsWrap").style.display = mode === "grams" ? "block" : "none";
+    }
+    function getCalcValues() {
+      const food = FOOD_DB.find(f => f.id === document.getElementById("calcFood").value) || FOOD_DB[0];
+      const mode = document.getElementById("calcMode").value;
+      const qty = mode === "portion" ? Math.round(food.stdG * Number(document.getElementById("calcPortion").value || 1)) : Number(document.getElementById("calcGrams").value || 0);
+      return { food, qty, kcal: Math.round((food.kcal100 * qty) / 100), prot: Math.round((food.prot100 * qty) / 100) };
+    }
+    function previewCalc() {
+      const { food, qty, kcal, prot } = getCalcValues();
+      document.getElementById("calcPreview").innerHTML = `<span><strong>${qty}${food.unit}</strong> de ${food.name}</span><span><strong>${kcal} kcal</strong> • ${prot}g prot</span>`;
+    }
+    function addCalculatedMeal() {
+      const { food, qty, kcal, prot } = getCalcValues();
+      if (qty <= 0) return showToast("Informe uma quantidade válida.");
+      const period = document.getElementById("calcPeriod").value;
+      const meal = { id: "m_" + Date.now(), date: TODAY(), period, kcal, protein: prot, desc: `${qty}${food.unit} ${food.name}` };
+      state.meals.unshift(meal); gainXP(10, "VIT"); saveState(); renderDiet();
+      postToSheets({ action: "addMeal", meal }); showToast(`Adicionado: ${kcal} kcal (${prot}g prot)`);
+    }
+
+    function initDietSelect() { document.getElementById("dietDaySelect").innerHTML = DIET_DAYS.map(x => `<option value="${x.d}">Dia ${x.d}</option>`).join(""); }
+    function updateKcalGoal() { state.kcalGoal = Number(document.getElementById("kcalGoal").value || 1305); saveState(); renderDiet(); }
+    function renderDietDay() {
+      const x = DIET_DAYS.find(d => d.d === Number(document.getElementById("dietDaySelect").value || 1));
+      document.getElementById("dietDayBox").innerHTML = `<div class="item"><div class="item-sub"><strong>Almoço:</strong> ${x.alm}</div><div class="item-sub"><strong>Lanche:</strong> ${x.lan}</div><div class="item-sub"><strong>Jantar:</strong> ${x.jan}</div></div>`;
+    }
+    function renderDiet() {
+      document.getElementById("kcalGoal").value = state.kcalGoal;
+      const todayMeals = state.meals.filter(m => m.date === TODAY());
+      const total = todayMeals.reduce((a, b) => a + Number(b.kcal || 0), 0);
+      const totalProt = todayMeals.reduce((a, b) => a + Number(b.protein || 0), 0);
+      document.getElementById("kcalBadge").textContent = `${total} / ${state.kcalGoal} kcal`;
+      document.getElementById("protSummary").value = `${totalProt} g`;
+      document.getElementById("kcalBar").style.width = Math.min(100, Math.round(total / state.kcalGoal * 100)) + "%";
+      document.getElementById("mealList").innerHTML = todayMeals.map(m =>
+        `<div class="item"><div class="item-title">${m.period} • ${m.kcal} kcal (${m.protein || 0}g prot)</div><div class="item-sub">${m.desc}</div></div>`
+      ).join("") || `<p class="muted">Sem refeições registradas hoje.</p>`;
+    }
+
+    // Finanças Buckme / Leonida City
+    function quickFinanceAction(type) {
+      const el = document.getElementById("finType");
+      if (el) { el.value = type; onFinTypeChange(); }
+      document.getElementById("finFormCard").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => document.getElementById("finAmount").focus(), 300);
+    }
+    function getVaultProgress(balance) {
+      const b = Math.max(0, Number(balance || 0));
+      let idx = VAULT_STEPS.findIndex(step => b < step);
+      let goal;
+      if (idx === -1) {
+        // Acima do último degrau: dobra em blocos de 1M
+        goal = Math.ceil((b + 1) / 1000000) * 1000000;
+        idx = VAULT_STEPS.length + Math.floor((b - 1000000) / 1000000);
+      } else {
+        goal = VAULT_STEPS[idx];
+      }
+      const pct = Math.min(100, Math.max(0, Math.round((b / goal) * 100)));
+      return { goal, pct, level: idx + 1 };
+    }
+    function getBuckmeTier(totalAll) {
+      if (totalAll >= 20000) return { cls: "tier-premium", label: "PREMIUM", limit: Math.max(2000000, Math.ceil(totalAll * 1.5 / 1000) * 1000) };
+      if (totalAll >= 5000) return { cls: "tier-gold", label: "GOLD", limit: 25000 };
+      if (totalAll >= 1000) return { cls: "tier-plus", label: "PLUS", limit: 10000 };
+      return { cls: "", label: "STANDARD", limit: 2000 };
+    }
+    function onFinTypeChange() {
+      const t = document.getElementById("finType").value;
+      const isTransfer = t === "transferencia";
+      document.getElementById("sourceWrap").style.display = isTransfer ? "none" : "block";
+      document.getElementById("transferWrap").style.display = isTransfer ? "block" : "none";
+      document.getElementById("impulseQuiz").style.display = (t === "essencial" || t === "desperdicio") ? "block" : "none";
+    }
+    function evalImpulse() {
+      const score = [document.getElementById("imp1").checked, document.getElementById("imp2").checked, document.getElementById("imp3").checked].filter(Boolean).length;
+      const res = document.getElementById("impulseResult");
+      if (score >= 2) { document.getElementById("finType").value = "essencial"; res.innerHTML = `<span style="color:var(--ok);font-weight:700">✓ Gasto planejado/essencial (${score}/3).</span>`; }
+      else { document.getElementById("finType").value = "desperdicio"; res.innerHTML = `<span style="color:var(--bad);font-weight:700">⚠ Provável impulso (${score}/3) — marcado como Desperdício.</span>`; }
+      onFinTypeChange();
+    }
+    function sourceLabel(src) { return src === "cash" ? "Carteira (Físico)" : "Buckme (Digital)"; }
+
+    function addFinance() {
+      const amount = Number(document.getElementById("finAmount").value || 0);
+      if (!amount || amount <= 0) return showToast("Informe um valor válido.");
+      const type = document.getElementById("finType").value;
+      const month = document.getElementById("finMonth").value || THIS_MONTH();
+      const descInput = document.getElementById("finDesc").value.trim();
+
+      if (type === "transferencia") {
+        const route = document.getElementById("finTransferRoute").value;
+        const routes = {
+          bank_to_cash: ["bank", "cash", "Saque Buckme → Carteira"],
+          cash_to_bank: ["cash", "bank", "Depósito Carteira → Buckme"],
+          bank_to_box: ["bank", "box", "Buckme → Poupança família"],
+          cash_to_box: ["cash", "box", "Carteira → Poupança família"],
+          box_to_bank: ["box", "bank", "Poupança família → Buckme"],
+          box_to_cash: ["box", "cash", "Poupança família → Carteira"]
+        };
+        const [from, to, label] = routes[route];
+        if (state.wallets[from] < amount) return showToast("Saldo insuficiente na origem.");
+        const prevVault = getVaultProgress(state.wallets.box);
+        state.wallets[from] -= amount;
+        state.wallets[to] += amount;
+        const nextVault = getVaultProgress(state.wallets.box);
+
+        const entry = { id: "f_" + Date.now(), date: TODAY(), month, type, source: from, to, desc: descInput || label, amount };
+        state.finances.unshift(entry);
+        gainXP(5, "RIC");
+        document.getElementById("finAmount").value = ""; document.getElementById("finDesc").value = "";
+        saveState(); renderFinance(); postToSheets({ action: "addFinance", entry });
+
+        if (to === "box" && nextVault.goal > prevVault.goal) {
+          showToast(`Upgrade da Caixinha! Nova meta: ${brl(nextVault.goal)}!`);
+        } else {
+          showToast(`${label} concluída!`);
+        }
+        return;
+      }
+
+      const source = document.getElementById("finSource").value;
+      if (!source) return showToast("Selecione de onde foi: Carteira ou Buckme.");
+
+      if ((type === "essencial" || type === "desperdicio") && state.wallets[source] < amount) {
+        return showToast(`Saldo insuficiente em ${sourceLabel(source)}.`);
+      }
+
+      if (type === "entrada") state.wallets[source] += amount;
+      else state.wallets[source] -= amount;
+
+      const entry = { id: "f_" + Date.now(), date: TODAY(), month, type, source, category: type, desc: descInput || type, amount };
+      state.finances.unshift(entry);
+      if (type === "desperdicio") { loseXP(15); showToast(`Impulso em ${sourceLabel(source)} (-15 XP).`); }
+      else { gainXP(10, "RIC"); showToast(`Lançado em ${sourceLabel(source)}!`); }
+
+      document.getElementById("finAmount").value = ""; document.getElementById("finDesc").value = "";
+      ["imp1","imp2","imp3"].forEach(id => document.getElementById(id).checked = false);
+      saveState(); renderFinance(); postToSheets({ action: "addFinance", entry });
+    }
+    const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    function renderFinance() {
+      const mEl = document.getElementById("finMonth"); if (!mEl.value) mEl.value = THIS_MONTH();
+      const w = state.wallets || { cash: 0, bank: 0, box: 0 };
+      const totalAll = Number(w.cash || 0) + Number(w.bank || 0) + Number(w.box || 0);
+      document.getElementById("finTotalAll").textContent = `Total: ${brl(totalAll)}`;
+      document.getElementById("finCash").textContent = brl(w.cash);
+      document.getElementById("finBank").textContent = brl(w.bank);
+      document.getElementById("finBox").textContent = brl(w.box);
+
+      // Evolução visual do cartão Buckme
+      const tier = getBuckmeTier(totalAll);
+      const cardEl = document.getElementById("buckmeCard");
+      if (cardEl) {
+        cardEl.classList.remove("tier-plus", "tier-gold", "tier-premium");
+        if (tier.cls) cardEl.classList.add(tier.cls);
+      }
+      const tierLabelEl = document.getElementById("buckmeTierLabel");
+      const limitChipEl = document.getElementById("buckmeLimitChip");
+      if (tierLabelEl) tierLabelEl.textContent = tier.label;
+      if (limitChipEl) limitChipEl.textContent = `💳 Limite de ${brl(tier.limit)}`;
+
+      // Barra com upgrade automático da Poupança família
+      const vp = getVaultProgress(w.box);
+      const boxBar = document.getElementById("finBoxBar");
+      const boxMeta = document.getElementById("finBoxMeta");
+      const boxPill = document.getElementById("finBoxPill");
+      if (boxBar) boxBar.style.width = vp.pct + "%";
+      if (boxMeta) boxMeta.textContent = `${brl(w.box)} de ${brl(vp.goal)} (${vp.pct}%)`;
+      if (boxPill) boxPill.textContent = `🏠 Poupança família • Nível ${vp.level}`;
+
+      const list = state.finances.filter(f => f.month === mEl.value);
+      let ent = 0, ess = 0, wst = 0;
+      list.forEach(f => { if (f.type === "entrada") ent += f.amount; else if (f.type === "essencial") ess += f.amount; else if (f.type === "desperdicio") wst += f.amount; });
+      document.getElementById("finIn").textContent = brl(ent); document.getElementById("finEss").textContent = brl(ess);
+      document.getElementById("finWaste").textContent = brl(wst);
+      const eff = (ess + wst) > 0 ? Math.round(ess / (ess + wst) * 100) : 100;
+      document.getElementById("finEfficiency").textContent = `Eficiência: ${eff}% essencial vs ${100 - eff}% impulso`;
+      document.getElementById("finEffBar").style.width = eff + "%";
+      document.getElementById("finList").innerHTML = list.map(f => {
+        const meta = f.type === "transferencia" ? "Transferência" : `${f.type} • ${sourceLabel(f.source)}`;
+        return `<div class="item"><div class="row" style="justify-content:space-between"><div><div class="item-title">${f.desc}</div><div class="item-sub">${f.date} • ${meta}</div></div><strong>${brl(f.amount)}</strong></div></div>`;
+      }).join("") || `<p class="muted">Sem lançamentos neste mês.</p>`;
+    }
+
+    function saveApiUrl() { state.apiUrl = document.getElementById("apiUrl").value.trim(); saveState(); showToast("URL salva!"); }
+    async function postToSheets(payload) { if (!state.apiUrl) return; try { await fetch(state.apiUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); } catch (e) {} }
+    async function syncUp() { if (!state.apiUrl) return showToast("Cole a URL /exec."); await postToSheets({ action: "saveState", state }); showToast("Salvo na nuvem!"); }
+    async function syncDown() {
+      if (!state.apiUrl) return showToast("Cole a URL /exec.");
+      try {
+        const data = await (await fetch(state.apiUrl + "?action=load")).json();
+        if (data && data.ok && data.state) { state = Object.assign(DEFAULT_STATE(), data.state); saveState(); renderAll(); showToast("Sincronizado!"); }
+      } catch (e) { showToast("Erro ao puxar dados."); }
+    }
+
+    function renderAll() {
+      document.getElementById("apiUrl").value = state.apiUrl || "";
+      renderHeader(); renderDaily(); renderQuests(); renderFitness(); renderDietDay(); renderDiet(); renderFinance();
+    }
+
+    rolloverAndPenalties();
+    initFoodCalc();
+    initDietSelect();
+    onFinTypeChange();
+    renderAll();
+    initZeppManual();
+  </script>
+</body>
+</html>
