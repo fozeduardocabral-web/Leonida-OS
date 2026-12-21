@@ -469,7 +469,10 @@
       <div id="fitnessRingsBox"></div>
 
       <div class="fit-mini-card">
-        <div style="font-size:12px;font-weight:800;color:#fff;margin-bottom:4px">Corpo e nutrição</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+          <div style="font-size:12px;font-weight:800;color:#fff">Corpo, déficit e wearable</div>
+          <button class="btn-ghost mini-btn" onclick="syncWearableFromCloud(true)">Atualizar Saúde</button>
+        </div>
         <div class="item-sub" id="fitBodyStatus">Atlético • Registrando evolução...</div>
       </div>
 
@@ -477,26 +480,28 @@
         <h2>Peso em Jejum & IMC</h2>
         <div class="row">
           <div class="col"><label>Altura (cm)</label><input id="fitHeight" type="number" value="175" onchange="saveProfileMetric()" /></div>
+          <div class="col"><label>Déficit alvo (kcal/dia)</label><input id="fitDeficit" type="number" step="50" value="500" onchange="saveProfileMetric()" /></div>
           <div class="col"><label>Peso hoje (kg)</label><input id="fitWeight" type="number" step="0.1" placeholder="Ex.: 88.5" /></div>
         </div>
         <button class="btn-cyan mt8" style="width:100%" onclick="logWeight()">Registrar Peso (+15 XP VIT)</button>
         <div class="kpi-grid mt12">
           <div class="kpi"><div class="k">IMC Atual</div><div class="v" id="imcVal">--</div><div class="muted" id="imcClass">Sem registro</div></div>
-          <div class="kpi"><div class="k">Variação total</div><div class="v" id="weightDelta">--</div><div class="muted" id="weightLast">--</div></div>
+          <div class="kpi"><div class="k">Meta queima ativa</div><div class="v" id="activeBurnGoalVal">--</div><div class="muted" id="activeBurnGoalSub">Baseado no peso/IMC</div></div>
         </div>
+        <div class="muted" id="weightDeltaLine" style="margin-bottom:6px"></div>
         <div id="weightHistory" class="muted"></div>
       </div>
 
       <div class="card">
-        <h2>Registro Diário do Relógio (Manual) <span class="pill" id="zeppStatusBadge">Opcional</span></h2>
+        <h2>Registro Diário do Relógio <span class="pill" id="zeppStatusBadge">Opcional</span></h2>
         <div class="row">
           <div class="col"><label>Data do registro</label><input id="zeppDate" type="date" onchange="loadZeppDateIntoForm()" /></div>
           <div style="align-self:flex-end"><button class="btn-ghost btn-sm" onclick="setZeppYesterday()">Ontem</button></div>
         </div>
         <div class="row mt8">
           <div class="col"><label>Passos</label><input id="zeppSteps" type="number" placeholder="Ex.: 14179" /></div>
-          <div class="col"><label>Calorias (kcal)</label><input id="zeppKcal" type="number" placeholder="Ex.: 2765" /></div>
-          <div class="col"><label>Sono (0–100)</label><input id="zeppSleepScore" type="number" min="0" max="100" placeholder="Opcional" /></div>
+          <div class="col"><label>Calorias ativas (kcal)</label><input id="zeppKcal" type="number" placeholder="Ex.: 620" /></div>
+          <div class="col"><label>Sono (h ou 0–100)</label><input id="zeppSleepScore" type="number" step="0.1" placeholder="Ex.: 7.5" /></div>
         </div>
         <div class="row mt8">
           <button class="btn-cyan col" onclick="saveZeppManual()">Salvar Registro</button>
@@ -824,7 +829,7 @@
 
     const DEFAULT_STATE = () => ({
       level: 1, xp: 0, gold: 0, streak: 0, stats: { FOR: 1, VIT: 1, INT: 1, RIC: 1 },
-      waterMl: 0, waterGoal: 2625, lastDailyDate: TODAY(), heightCm: 175, currentWeight: 75, kcalGoal: 1305, apiUrl: "",
+      waterMl: 0, waterGoal: 2625, lastDailyDate: TODAY(), heightCm: 175, currentWeight: 75, deficitGoal: 500, kcalGoal: 1305, apiUrl: "",
       wallets: { cash: 0, bank: 0, box: 0 },
       dailies: [
         ...BASIC_DAILIES,
@@ -846,6 +851,7 @@
         merged.wallets = Object.assign({ cash: 0, bank: 0, box: 0 }, parsed.wallets || {});
         merged.zeppLog = parsed.zeppLog || {};
         merged.zeppRewardedDates = parsed.zeppRewardedDates || {};
+        merged.deficitGoal = Number(parsed.deficitGoal || 500);
         const existingDailies = Array.isArray(parsed.dailies) ? parsed.dailies : DEFAULT_STATE().dailies;
         const missingBasic = BASIC_DAILIES.filter(b => !existingDailies.some(d => d.id === b.id));
         merged.dailies = [...missingBasic, ...existingDailies];
@@ -874,10 +880,43 @@
       saveState(); renderHeader(); renderHome();
     }
     function manualDeductXP(n) { loseXP(n); showToast(`-${n} XP descontado manualmente.`); }
+
+    function getCurrentWeightKg() {
+      return state.weights.length ? state.weights[state.weights.length - 1].weight : (state.currentWeight || 75);
+    }
+
     function recalcWaterGoal() {
-      const w = state.weights.length ? state.weights[state.weights.length - 1].weight : (state.currentWeight || 75);
+      const w = getCurrentWeightKg();
       state.currentWeight = w;
       state.waterGoal = Math.round((w * 35) / 50) * 50;
+    }
+
+    function getDynamicFitnessGoals() {
+      const w = getCurrentWeightKg();
+      const hCm = Number(state.heightCm || 175);
+      const hM = hCm / 100;
+      const imc = w / (hM * hM);
+      const deficit = Math.max(200, Math.min(1000, Number(state.deficitGoal || 500)));
+
+      // TMB estimada (Mifflin-St Jeor referência masculina 30 anos) apenas para escalar a meta ativa pelo peso
+      const tmb = Math.round((10 * w) + (6.25 * hCm) - (5 * 30) + 5);
+      // Meta de queima ativa diária escala com peso/IMC e déficit alvo
+      const bmiFactor = imc >= 30 ? 1.15 : imc >= 25 ? 1.05 : 0.95;
+      const activeBurnGoal = Math.max(300, Math.min(900, Math.round((deficit * bmiFactor + (w * 1.5)) / 10) * 10));
+      const stepsGoal = imc >= 25 ? 10000 : 8000;
+      const sleepGoalHours = 8;
+
+      return { weight: w, imc, tmb, deficit, activeBurnGoal, stepsGoal, sleepGoalHours };
+    }
+
+    function getTodayWearable() {
+      const t = TODAY();
+      const rec = (state.zeppLog && state.zeppLog[t]) || { steps: 0, active_kcal: 0, sleep_hours: 0 };
+      return {
+        steps: Number(rec.steps || 0),
+        active_kcal: Number(rec.active_kcal || 0),
+        sleep_hours: Number(rec.sleep_hours || 0)
+      };
     }
 
     function openApp(name) {
@@ -939,6 +978,17 @@
       const forLv = Math.min(4, Math.max(1, Math.ceil(state.stats.FOR / 5)));
       const vitLv = Math.min(4, Math.max(1, Math.ceil(state.stats.VIT / 5)));
       const intLv = Math.min(4, Math.max(1, Math.ceil(state.stats.INT / 5)));
+
+      const wToday = getTodayWearable();
+      const goals = getDynamicFitnessGoals();
+      const sleepIsScore = wToday.sleep_hours > 24;
+      const sleepPct = sleepIsScore
+        ? Math.min(100, Math.round(wToday.sleep_hours))
+        : Math.min(100, Math.round((wToday.sleep_hours / goals.sleepGoalHours) * 100));
+      const sleepSub = sleepIsScore
+        ? `Score ${wToday.sleep_hours}/100`
+        : `${wToday.sleep_hours.toFixed(1)}h / ${goals.sleepGoalHours}h`;
+
       box.innerHTML = `
         <div class="fit-ring-card">
           <div><div class="fit-ring-title">Treino de Força</div><div class="fit-ring-sub">Nível ${forLv}/4 • ${trainedDays} treino(s) no mês</div></div>
@@ -951,11 +1001,24 @@
         <div class="fit-ring-card">
           <div><div class="fit-ring-title">Foco & Quests</div><div class="fit-ring-sub">Nível ${intLv}/4 • Rank ${rankFromLevel(state.level)}</div></div>
           ${makeRingSVG((state.xp / (state.level * 100)) * 100, "#c084fc", "◎")}
+        </div>
+        <div class="fit-ring-card">
+          <div><div class="fit-ring-title">Passos (Saúde)</div><div class="fit-ring-sub">${wToday.steps.toLocaleString("pt-BR")} / ${goals.stepsGoal.toLocaleString("pt-BR")} passos</div></div>
+          ${makeRingSVG((wToday.steps / goals.stepsGoal) * 100, "#00f0ff", "👟")}
+        </div>
+        <div class="fit-ring-card">
+          <div><div class="fit-ring-title">Calorias Ativas</div><div class="fit-ring-sub">${wToday.active_kcal} / ${goals.activeBurnGoal} kcal (déficit ${goals.deficit})</div></div>
+          ${makeRingSVG((wToday.active_kcal / goals.activeBurnGoal) * 100, "#ff9e00", "🔥")}
+        </div>
+        <div class="fit-ring-card">
+          <div><div class="fit-ring-title">Sono</div><div class="fit-ring-sub">${sleepSub}</div></div>
+          ${makeRingSVG(sleepPct, "#818cf8", "🌙")}
         </div>`;
+
       const todayMeals = state.meals.filter(m => m.date === TODAY());
       const kcal = todayMeals.reduce((a, b) => a + Number(b.kcal || 0), 0);
       const balanceTxt = kcal > state.kcalGoal ? "Acima da meta calórica" : kcal >= state.kcalGoal * 0.7 ? "Equilíbrio calórico ideal" : "Abaixo da meta calórica";
-      document.getElementById("fitBodyStatus").textContent = `IMC ${document.getElementById("imcVal").textContent} • ${balanceTxt} (${kcal}/${state.kcalGoal} kcal)`;
+      document.getElementById("fitBodyStatus").textContent = `IMC ${goals.imc.toFixed(1)} • Meta ativa ${goals.activeBurnGoal} kcal • ${balanceTxt} (${kcal}/${state.kcalGoal} kcal)`;
     }
 
     function rolloverAndPenalties() {
@@ -1031,14 +1094,21 @@
       saveState(); renderQuests(); renderHome();
     }
 
-    function saveProfileMetric() { state.heightCm = Number(document.getElementById("fitHeight").value || 175); saveState(); renderFitness(); }
+    function saveProfileMetric() {
+      state.heightCm = Number(document.getElementById("fitHeight").value || 175);
+      state.deficitGoal = Number(document.getElementById("fitDeficit").value || 500);
+      saveState();
+      renderFitness();
+    }
     function logWeight() {
       const w = Number(document.getElementById("fitWeight").value); if (!w || w < 30 || w > 300) return showToast("Informe um peso válido.");
       const idx = state.weights.findIndex(x => x.date === TODAY());
       if (idx >= 0) state.weights[idx].weight = w; else state.weights.push({ date: TODAY(), weight: w });
       state.weights.sort((a, b) => a.date.localeCompare(b.date));
       recalcWaterGoal(); document.getElementById("fitWeight").value = ""; gainXP(15, "VIT");
-      renderFitness(); renderDaily(); showToast(`Peso atualizado! Meta de água: ${state.waterGoal} ml/dia`);
+      renderFitness(); renderDaily();
+      const goals = getDynamicFitnessGoals();
+      showToast(`Peso atualizado! Meta ativa: ${goals.activeBurnGoal} kcal • Água: ${state.waterGoal} ml`);
     }
 
     function initZeppManual() {
@@ -1058,9 +1128,12 @@
     function renderZeppSummary(dateStr, rec) {
       const box = document.getElementById("zeppSummaryBox"), badge = document.getElementById("zeppStatusBadge");
       if (!rec) { badge.textContent = "Sem registro"; box.innerHTML = `<div class="item-sub">Nenhum registro salvo para <strong>${dateStr}</strong>.</div>`; return; }
-      const sleepTxt = (rec.sleep_hours !== "" && rec.sleep_hours !== null && rec.sleep_hours !== undefined) ? `${rec.sleep_hours}/100` : "Indefinido";
-      badge.textContent = (rec.sleep_hours !== "" && Number(rec.sleep_hours) >= 70) ? "Sono ✓" : "Registrado";
-      box.innerHTML = `<div class="item-sub"><strong>${dateStr}</strong> • Passos: <strong>${Number(rec.steps || 0).toLocaleString("pt-BR")}</strong> • Calorias: <strong>${Number(rec.active_kcal || 0).toLocaleString("pt-BR")}</strong> • Sono: <strong>${sleepTxt}</strong></div>`;
+      const sleepVal = Number(rec.sleep_hours || 0);
+      const sleepTxt = (rec.sleep_hours !== "" && rec.sleep_hours !== null && rec.sleep_hours !== undefined)
+        ? (sleepVal > 24 ? `${sleepVal}/100` : `${sleepVal}h`)
+        : "Indefinido";
+      badge.textContent = ((sleepVal > 24 && sleepVal >= 70) || (sleepVal > 0 && sleepVal <= 24 && sleepVal >= 7)) ? "Sono ✓" : "Registrado";
+      box.innerHTML = `<div class="item-sub"><strong>${dateStr}</strong> • Passos: <strong>${Number(rec.steps || 0).toLocaleString("pt-BR")}</strong> • Ativas: <strong>${Number(rec.active_kcal || 0).toLocaleString("pt-BR")} kcal</strong> • Sono: <strong>${sleepTxt}</strong></div>`;
     }
     function saveZeppManual() {
       const dateStr = document.getElementById("zeppDate").value || TODAY();
@@ -1068,12 +1141,13 @@
       if (stepsRaw === "" && kcalRaw === "" && sleepRaw === "") return showToast("Preencha pelo menos um campo.");
       const rec = { date: dateStr, steps: stepsRaw === "" ? 0 : Number(stepsRaw), active_kcal: kcalRaw === "" ? 0 : Number(kcalRaw), sleep_hours: sleepRaw === "" ? "" : Number(sleepRaw) };
       state.zeppLog[dateStr] = rec;
-      if (sleepRaw !== "" && Number(sleepRaw) >= 70 && !state.zeppRewardedDates[dateStr]) { state.zeppRewardedDates[dateStr] = true; gainXP(15, "VIT"); }
-      saveState(); renderZeppSummary(dateStr, rec); renderZeppHistory();
+      const sv = Number(rec.sleep_hours || 0);
+      if (((sv > 24 && sv >= 70) || (sv > 0 && sv <= 24 && sv >= 7)) && !state.zeppRewardedDates[dateStr]) { state.zeppRewardedDates[dateStr] = true; gainXP(15, "VIT"); }
+      saveState(); renderZeppSummary(dateStr, rec); renderZeppHistory(); renderFitnessRings();
       postToSheets({ action: "wearableSync", token: "leonida-iphone-2026", date: rec.date, steps: rec.steps, active_kcal: rec.active_kcal, sleep_hours: rec.sleep_hours === "" ? 0 : rec.sleep_hours });
       showToast(`Relógio salvo em ${dateStr}!`);
     }
-    function clearZeppDate() { const dateStr = document.getElementById("zeppDate").value || TODAY(); if (state.zeppLog[dateStr]) { delete state.zeppLog[dateStr]; saveState(); } loadZeppDateIntoForm(); renderZeppHistory(); }
+    function clearZeppDate() { const dateStr = document.getElementById("zeppDate").value || TODAY(); if (state.zeppLog[dateStr]) { delete state.zeppLog[dateStr]; saveState(); } loadZeppDateIntoForm(); renderZeppHistory(); renderFitnessRings(); }
     function renderZeppHistory() {
       const el = document.getElementById("zeppHistory"); if (!el) return;
       const keys = Object.keys(state.zeppLog || {}).sort().slice(-5).reverse();
@@ -1082,14 +1156,22 @@
 
     function renderFitness() {
       document.getElementById("fitHeight").value = state.heightCm;
+      document.getElementById("fitDeficit").value = state.deficitGoal || 500;
+      const goals = getDynamicFitnessGoals();
+      document.getElementById("imcVal").textContent = goals.imc.toFixed(1);
+      document.getElementById("imcClass").textContent = goals.imc < 18.5 ? "Abaixo" : goals.imc < 25 ? "Normal" : goals.imc < 30 ? "Sobrepeso" : "Obesidade";
+      document.getElementById("activeBurnGoalVal").textContent = `${goals.activeBurnGoal} kcal`;
+      document.getElementById("activeBurnGoalSub").textContent = `TMB ~${goals.tmb} • déficit ${goals.deficit}`;
+
       if (state.weights.length) {
-        const last = state.weights[state.weights.length - 1], first = state.weights[0], h = state.heightCm / 100, imc = last.weight / (h * h);
-        document.getElementById("imcVal").textContent = imc.toFixed(1);
-        document.getElementById("imcClass").textContent = imc < 18.5 ? "Abaixo" : imc < 25 ? "Normal" : imc < 30 ? "Sobrepeso" : "Obesidade";
-        document.getElementById("weightDelta").textContent = (last.weight - first.weight >= 0 ? "+" : "") + (last.weight - first.weight).toFixed(1) + " kg";
-        document.getElementById("weightLast").textContent = `${last.weight.toFixed(1)} kg (${last.date})`;
+        const last = state.weights[state.weights.length - 1], first = state.weights[0];
+        const delta = last.weight - first.weight;
+        document.getElementById("weightDeltaLine").textContent = `Variação total: ${(delta >= 0 ? "+" : "")}${delta.toFixed(1)} kg • Último: ${last.weight.toFixed(1)} kg (${last.date})`;
         document.getElementById("weightHistory").innerHTML = state.weights.slice(-5).reverse().map(x => `${x.date}: <strong>${x.weight.toFixed(1)} kg</strong>`).join(" • ");
+      } else {
+        document.getElementById("weightDeltaLine").textContent = `Peso base atual: ${goals.weight.toFixed(1)} kg (registre seu peso para acompanhar a evolução).`;
       }
+
       document.getElementById("workoutTabs").innerHTML = WORKOUTS.map(w => `<button class="${w.id === activeWorkout ? "btn-cyan" : "btn-ghost"} btn-sm" onclick="activeWorkout='${w.id}';renderFitness()">${w.id}</button>`).join("");
       const cur = WORKOUTS.find(w => w.id === activeWorkout);
       const checkedCount = cur.items.filter((_, idx) => !!(state.workoutChecks && state.workoutChecks[`${cur.id}_${idx}`])).length;
@@ -1269,12 +1351,45 @@
 
     function saveApiUrl() { state.apiUrl = document.getElementById("apiUrl").value.trim(); saveState(); showToast("URL salva!"); }
     async function postToSheets(payload) { if (!state.apiUrl) return; try { await fetch(state.apiUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); } catch (e) {} }
+    async function syncWearableFromCloud(showMsg) {
+      if (!state.apiUrl) { if (showMsg) showToast("Cole a URL /exec na aba Sync."); return; }
+      try {
+        const todayStr = TODAY();
+        const data = await (await fetch(`${state.apiUrl}?action=wearable&date=${encodeURIComponent(todayStr)}`)).json();
+        if (data && data.ok) {
+          state.zeppLog[todayStr] = {
+            date: data.date || todayStr,
+            steps: Number(data.steps || 0),
+            active_kcal: Number(data.active_kcal || 0),
+            sleep_hours: Number(data.sleep_hours || 0)
+          };
+          saveState();
+          loadZeppDateIntoForm();
+          renderZeppHistory();
+          renderFitnessRings();
+          if (showMsg) showToast("Dados do Saúde atualizados!");
+        }
+      } catch (e) {
+        if (showMsg) showToast("Não foi possível buscar do Saúde agora.");
+      }
+    }
     async function syncUp() { if (!state.apiUrl) return showToast("Cole a URL /exec."); await postToSheets({ action: "saveState", state }); showToast("Salvo na nuvem!"); }
     async function syncDown() {
       if (!state.apiUrl) return showToast("Cole a URL /exec.");
       try {
         const data = await (await fetch(state.apiUrl + "?action=load")).json();
-        if (data && data.ok && data.state) { state = Object.assign(DEFAULT_STATE(), data.state); saveState(); renderAll(); showToast("Sincronizado!"); }
+        if (data && data.ok && data.state) {
+          state = Object.assign(DEFAULT_STATE(), data.state);
+          if (data.wearable && data.wearable.date) {
+            state.zeppLog[data.wearable.date] = {
+              date: data.wearable.date,
+              steps: Number(data.wearable.steps || 0),
+              active_kcal: Number(data.wearable.active_kcal || 0),
+              sleep_hours: Number(data.wearable.sleep_hours || 0)
+            };
+          }
+          saveState(); renderAll(); showToast("Sincronizado!");
+        }
       } catch (e) { showToast("Erro ao puxar dados."); }
     }
 
@@ -1289,6 +1404,7 @@
     onFinTypeChange();
     renderAll();
     initZeppManual();
+    syncWearableFromCloud(false);
     updateClock();
     setInterval(updateClock, 30000);
   </script>
