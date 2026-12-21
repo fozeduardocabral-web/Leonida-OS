@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Leonida OS" />
+  <link rel="icon" type="image/webp" href="https://raw.githubusercontent.com/fozeduardocabral-web/Leonida-OS/refs/heads/main/leonida%20os.webp" />
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/fozeduardocabral-web/Leonida-OS/refs/heads/main/leonida%20os.webp" />
   <title>LEONIDA OS // Meu Sistema</title>
   <style>
     :root {
@@ -724,11 +727,18 @@
       { id: "D", title: "Dia 4 • Recuperação", items: ["Caminhada em jejum 20–40 min", "Tabata adaptado sem salto", "Alongamento 5 min"] }
     ];
 
+    const BASIC_DAILIES = [
+      { id: "d_teeth", title: "Escovar os dentes", xp: 5, attr: "VIT", done: false },
+      { id: "d_shower", title: "Tomar banho", xp: 10, attr: "VIT", done: false },
+      { id: "d_shave", title: "Fazer a barba", xp: 5, attr: "VIT", done: false }
+    ];
+
     const DEFAULT_STATE = () => ({
       level: 1, xp: 0, gold: 0, streak: 0, stats: { FOR: 1, VIT: 1, INT: 1, RIC: 1 },
       waterMl: 0, waterGoal: 2625, lastDailyDate: TODAY(), heightCm: 175, currentWeight: 75, kcalGoal: 1305, apiUrl: "",
       wallets: { cash: 0, bank: 0, box: 0 },
       dailies: [
+        ...BASIC_DAILIES,
         { id: "d1", title: "Caminhada / cardio", xp: 25, attr: "FOR", done: false },
         { id: "d2", title: "Registrar gastos", xp: 20, attr: "RIC", done: false },
         { id: "d3", title: "Guardar na caixinha", xp: 30, attr: "RIC", done: false },
@@ -756,6 +766,9 @@
         merged.wallets = Object.assign({ cash: 0, bank: 0, box: 0 }, parsed.wallets || {});
         merged.zeppLog = parsed.zeppLog || {};
         merged.zeppRewardedDates = parsed.zeppRewardedDates || {};
+        const existingDailies = Array.isArray(parsed.dailies) ? parsed.dailies : DEFAULT_STATE().dailies;
+        const missingBasic = BASIC_DAILIES.filter(b => !existingDailies.some(d => d.id === b.id));
+        merged.dailies = [...missingBasic, ...existingDailies];
         return merged;
       } catch (e) { return DEFAULT_STATE(); }
     }
@@ -1169,7 +1182,6 @@
       let idx = VAULT_STEPS.findIndex(step => b < step);
       let goal;
       if (idx === -1) {
-        // Acima do último degrau: dobra em blocos de 1M
         goal = Math.ceil((b + 1) / 1000000) * 1000000;
         idx = VAULT_STEPS.length + Math.floor((b - 1000000) / 1000000);
       } else {
@@ -1267,7 +1279,6 @@
       document.getElementById("finBank").textContent = brl(w.bank);
       document.getElementById("finBox").textContent = brl(w.box);
 
-      // Evolução visual do cartão Buckme
       const tier = getBuckmeTier(totalAll);
       const cardEl = document.getElementById("buckmeCard");
       if (cardEl) {
@@ -1279,7 +1290,6 @@
       if (tierLabelEl) tierLabelEl.textContent = tier.label;
       if (limitChipEl) limitChipEl.textContent = `💳 Limite de ${brl(tier.limit)}`;
 
-      // Barra com upgrade automático da Poupança família
       const vp = getVaultProgress(w.box);
       const boxBar = document.getElementById("finBoxBar");
       const boxMeta = document.getElementById("finBoxMeta");
