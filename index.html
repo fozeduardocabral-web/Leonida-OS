@@ -8,7 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="Buck-Me" />
   <link rel="icon" type="image/webp" href="https://raw.githubusercontent.com/fozeduardocabral-web/Leonida-OS/refs/heads/main/leonida%20os.webp" />
   <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/fozeduardocabral-web/Leonida-OS/refs/heads/main/leonida%20os.webp" />
-  <title>Buck-Me // Leonida OS</title>
+  <meta name="theme-color" content="#54219a" />
+  <title>buckme</title>
   <style>
     :root {
       --bg: #0c0618; --bg-card: #160c2a; --bg-elev: #20123b;
@@ -254,13 +255,147 @@
     .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
     .quiz-box { background: rgba(124, 58, 237, 0.08); border: 1px solid rgba(124, 58, 237, 0.25); border-radius: 12px; padding: 10px; margin-top: 10px; color: #1f1730; }
   </style>
+
+  <style id="buckme-iphone-refresh">
+    :root {
+      --bg: #f5f1fa; --bg-card: #ffffff; --bg-elev: #eee7f7;
+      --pink: #b94be8; --cyan: #7540c8; --gold: #9b6bd2; --purple: #642bb0;
+      --text: #241832; --muted: #786b89; --ok: #27865b; --warn: #a56b13; --bad: #c04460;
+      --radius: 20px; --border: 1px solid #e8e0f0;
+    }
+    html, body {
+      background: #f5f1fa; color: #241832; min-height: 100%;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      overscroll-behavior-y: contain;
+    }
+    body { -webkit-font-smoothing: antialiased; }
+    header {
+      padding: calc(11px + env(safe-area-inset-top)) 16px 12px;
+      background: rgba(76, 31, 139, .97); border-bottom: 0;
+      box-shadow: 0 5px 18px rgba(48, 24, 78, .16);
+    }
+    .brand-icon { display:none; }
+    .brand { color:#fff; background:none; -webkit-text-fill-color:#fff; font-size:19px; letter-spacing:-.5px; }
+    .rank-badge { color:#f3e8ff; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); }
+    .xp-meta { color:#e9ddf8; }
+    .bar { background:rgba(255,255,255,.2); height:6px; }
+    .bar-fill { background:linear-gradient(90deg,#d8a7ff,#fff); }
+    main { padding:16px 14px 24px; max-width:560px; }
+    .card {
+      background:#fff; color:#241832; border:1px solid #e9e1f1;
+      border-radius:20px; padding:15px; margin-bottom:13px;
+      box-shadow:0 5px 18px rgba(55,31,83,.055);
+    }
+    .card h2 { color:#54219a; font-size:13px; letter-spacing:.45px; }
+    .muted, .cal-head { color:#81748f; }
+    input, select, textarea {
+      background:#fff; color:#241832; border:1px solid #ddd3e9;
+      border-radius:13px; min-height:44px; padding:11px 12px; font-size:16px;
+    }
+    textarea { min-height:76px; }
+    input:focus, select:focus, textarea:focus { border-color:#7b43c5; box-shadow:0 0 0 3px rgba(123,67,197,.1); }
+    label { color:#71627f; font-size:12px; }
+    button { min-height:40px; touch-action:manipulation; }
+    .btn-cyan, .btn-gold, .btn-ghost, .mini-btn {
+      border-radius:12px; font-weight:800;
+    }
+    .btn-cyan { background:#642bb0; color:#fff; }
+    .btn-gold { background:#642bb0; color:#fff; }
+    .btn-ghost { background:#f3eef9; color:#54219a; border:1px solid #e4d9f0; }
+    .stats-grid { gap:8px; }
+    .stat-box { background:#f7f3fb; border:1px solid #eee6f5; border-radius:14px; padding:11px 6px; }
+    .stat-label { color:#796b89; }
+    .stat-val { color:#642bb0; }
+    .pill { background:#f0e8fa; color:#642bb0; border:1px solid #e0d2f1; }
+    .pill-pink { background:#faeafa; color:#963aa8; border-color:#efd3f0; }
+    .pill-gold { background:#f8f0df; color:#93621a; border-color:#eddfbd; }
+    .pill-bad { background:#fcebef; color:#b23d5a; border-color:#f3d4dc; }
+    .pill-ok { background:#e8f5ee; color:#28744f; border-color:#d1eadb; }
+
+    /* Tela Buckme: cartão como elemento principal, em estilo de app bancário. */
+    .buckme-shell {
+      background:#fff; color:#241832; border:1px solid #e8e0f0;
+      border-radius:25px; padding:15px; margin-bottom:13px;
+      box-shadow:0 8px 25px rgba(55,31,83,.07);
+    }
+    .buckme-topbar { margin-bottom:14px; }
+    .buckme-logo { color:#54219a; font-size:21px; letter-spacing:-.6px; }
+    .buckme-b { width:29px; height:29px; border-radius:10px; background:#642bb0; font-weight:900; }
+    .buckme-avatars { display:none; }
+    #finTotalAll { font-size:10px; white-space:nowrap; }
+    .buckme-card {
+      min-height:178px; border-radius:21px; padding:17px;
+      background:linear-gradient(132deg,#55209c 0%,#752bc0 56%,#b94be8 100%);
+      box-shadow:0 12px 24px rgba(91,33,182,.22);
+    }
+    .buckme-card.tier-plus { background:linear-gradient(132deg,#482080 0%,#7132b6 55%,#a65bd4 100%); }
+    .buckme-card.tier-gold { background:linear-gradient(132deg,#4c2877 0%,#7950a8 55%,#c29bd9 100%); }
+    .buckme-card.tier-premium { background:linear-gradient(132deg,#171022 0%,#392052 55%,#7541a0 100%); border:1px solid rgba(255,255,255,.22); }
+    .buckme-card::after { content:"b"; right:-7px; bottom:-38px; font-size:156px; opacity:.13; }
+    .buckme-card-top { font-size:14px; letter-spacing:.1px; }
+    .buckme-tier-label { letter-spacing:2.4px; font-size:9px; }
+    .buckme-balance { font-size:clamp(27px,7vw,34px); margin:19px 0 15px; font-variant-numeric:tabular-nums; }
+    .buckme-chip { background:rgba(255,255,255,.13); font-size:11px; }
+    .buckme-subnav {
+      display:flex; overflow-x:auto; scrollbar-width:none; gap:5px;
+      background:#f3eef9; border-radius:14px; padding:4px; margin:14px 0;
+    }
+    .buckme-subnav::-webkit-scrollbar { display:none; }
+    .buckme-subbtn { flex:1 0 auto; min-width:62px; padding:10px 8px; font-size:11px; }
+    .buckme-subbtn.active { background:#642bb0; }
+    .buckme-shell input, .buckme-shell select { background:#fff; color:#241832; border:1px solid #ddd3e9; }
+    .buckme-shell label { color:#71627f; }
+    .buckme-action-btn {
+      min-height:47px; border-radius:14px; padding:12px 14px; margin-top:9px;
+      background:#f5f1fa; color:#352346; border:1px solid #e6ddef; font-size:14px;
+    }
+    .buckme-action-btn.primary { background:#642bb0; color:#fff; box-shadow:0 5px 12px rgba(100,43,176,.17); }
+    .buckme-vault { background:#f0eaf7; border:1px solid #e3d8ef; border-radius:19px; }
+    .buckme-vault-val { color:#642bb0; }
+    .buckme-vault-fill { background:linear-gradient(90deg,#6e36b6,#b64bdc); }
+    .buckme-vault-meta { color:#6f627b; }
+    .buckme-cash-strip { background:linear-gradient(130deg,#352348,#58406f); border-radius:17px; }
+    .buckme-tx-item { background:#fff; border:1px solid #e8e0f0; border-radius:14px; color:#241832; }
+    .quiz-box { background:#f6f0fb; border-color:#e7d9f2; }
+    .check-row { color:#493b58; }
+    .check-row input[type="checkbox"] { accent-color:#642bb0; }
+
+    .cal-day { background:#faf8fc; color:#39294b; border:1px solid #eee7f4; border-radius:12px; }
+    .cal-day.today { box-shadow:0 0 0 2px #8b55c6; }
+    .cal-day.selected { background:#642bb0; border-color:#642bb0; color:#fff; }
+    .cal-day.all-done { background:#e8f5ee; border-color:#9bcdb0; color:#28744f; }
+    .cal-day.has-pending { border-color:#d6a64b; }
+    .cal-dot.main { background:#a77bdb; }
+    .cal-dot.side { background:#7540c8; }
+    .cal-dot.done { background:#27865b; }
+    .filter-pills { padding-bottom:3px; }
+    .filter-pills button { flex:0 0 auto; }
+    nav.bottom-nav {
+      background:rgba(255,255,255,.96); border-top:1px solid #e9e1f1;
+      box-shadow:0 -5px 18px rgba(55,31,83,.06);
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn { color:#887b96; min-height:49px; border-radius:13px; }
+    .nav-btn.active { color:#642bb0; background:#f1eafa; }
+    .nav-btn .ico { font-size:19px; }
+    .nav-badge { background:#a33ec4; }
+    .toast { bottom:calc(78px + env(safe-area-inset-bottom)); background:#352348; border:1px solid #9b6bd2; }
+    @media (min-width:600px) {
+      main { padding-top:22px; }
+      .buckme-shell { padding:18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    }
+  </style>
+
 </head>
 <body>
   <header>
     <div class="header-top">
       <div class="brand-wrap">
         <img class="brand-icon" src="https://raw.githubusercontent.com/fozeduardocabral-web/Leonida-OS/refs/heads/main/leonida%20os.webp" alt="Buck-Me" />
-        <div class="brand">BUCK-ME // OS</div>
+        <div class="brand">buckme</div>
       </div>
       <div class="rank-badge" id="rankBadge">RANK E • LV 1</div>
     </div>
@@ -284,11 +419,11 @@
 
         <div class="buckme-card" id="buckmeCard">
           <div class="buckme-card-top">
-            <div><div>buckme</div><div class="buckme-tier-label" id="buckmeTierLabel">STANDARD</div></div>
+            <div><div>buckme</div><div class="buckme-tier-label" id="buckmeTierLabel">STURDY</div></div>
             <span>•• 2026</span>
           </div>
           <div class="buckme-balance" id="finBank">R$ 0,00</div>
-          <div class="buckme-chip" id="buckmeLimitChip">💳 Limite de R$ 2.000</div>
+          <div class="buckme-chip" id="buckmeLimitChip">Crédito usado: R$ 0,00</div>
         </div>
 
         <div class="buckme-subnav">
@@ -296,7 +431,6 @@
           <button class="buckme-subbtn" id="bmBtn-tx" onclick="switchBuckmeTab('tx')">Gasto/Ent.</button>
           <button class="buckme-subbtn" id="bmBtn-transfer" onclick="switchBuckmeTab('transfer')">Transferir</button>
           <button class="buckme-subbtn" id="bmBtn-history" onclick="switchBuckmeTab('history')">Extrato</button>
-          <button class="buckme-subbtn" id="bmBtn-sync" onclick="switchBuckmeTab('sync')">Sync</button>
         </div>
 
         <!-- Visão -->
@@ -348,6 +482,7 @@
               <option value="">Selecione: Carteira ou Buckme...</option>
               <option value="cash">Carteira (Dinheiro físico)</option>
               <option value="bank">Banco Buckme (Digital)</option>
+              <option value="credit">Cartão de crédito</option>
             </select>
           </div>
           <label class="mt8">Descrição</label>
@@ -374,6 +509,9 @@
             <option value="cash_to_box">Carteira → Poupança família</option>
             <option value="box_to_bank">Poupança família → Buckme</option>
             <option value="box_to_cash">Poupança família → Carteira</option>
+            <option value="bank_to_credit">Pagar cartão com Buckme</option>
+            <option value="cash_to_credit">Pagar cartão com Carteira</option>
+            <option value="box_to_credit">Pagar cartão com Poupança família</option>
           </select>
           <label class="mt8">Valor (R$)</label>
           <input id="finTransferAmount" type="number" step="0.01" placeholder="100.00" />
@@ -402,18 +540,6 @@
           <div id="finList"></div>
         </div>
 
-        <!-- Sync Google Sheets -->
-        <div class="buckme-panel" id="bmPanel-sync">
-          <label>URL do App da Web (/exec)</label>
-          <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveApiUrl()" />
-          <div class="row mt8">
-            <button class="buckme-action-btn primary col" style="margin-top:0" onclick="syncUp()">Salvar na Nuvem</button>
-            <button class="buckme-action-btn col" style="margin-top:0" onclick="syncDown()">Puxar da Nuvem</button>
-          </div>
-          <div style="font-size:11px;color:#4b5563;margin-top:10px">
-            Mesma base de dados do Leonida OS (<strong>leonida_os_v3</strong>). Pode manter exatamente o seu link <strong>/exec</strong> atual.
-          </div>
-        </div>
       </div>
     </section>
 
@@ -437,6 +563,26 @@
       </div>
 
       <div class="card">
+        <h2>
+          <span id="questListTitle">Missões</span>
+          <button class="btn-ghost mini-btn" onclick="checkAllPenalties(true)">Checar atrasos</button>
+        </h2>
+        <div class="filter-pills">
+          <button class="btn-cyan mini-btn" id="qf-day" onclick="setQuestFilter('day')">Dia selecionado</button>
+          <button class="btn-ghost mini-btn" id="qf-all" onclick="setQuestFilter('all')">Todas ativas</button>
+          <button class="btn-ghost mini-btn" id="qf-main" onclick="setQuestFilter('main')">Principais</button>
+          <button class="btn-ghost mini-btn" id="qf-side" onclick="setQuestFilter('side')">Side Quests</button>
+        </div>
+        <div class="filter-pills" style="margin-top:10px">
+          <button class="btn-cyan mini-btn" id="qview-quests" onclick="setDayView('quests')">Missões</button>
+          <button class="btn-ghost mini-btn" id="qview-routine" onclick="setDayView('routine')">Rotina diária</button>
+        </div>
+        <div id="questList"></div>
+        <div id="selectedDayRoutine" style="display:none"></div>
+      </div>
+
+      <div class="card"><button class="btn-gold" style="width:100%" onclick="toggleNewQuestPanel()">＋ Adicionar missão</button></div>
+      <div class="card" id="newQuestPanel" style="display:none">
         <h2>Nova Missão <span class="pill" id="selectedDateBadge">Hoje</span></h2>
         <div class="row">
           <div class="col">
@@ -459,40 +605,15 @@
         </div>
         <label class="mt8">Subtarefas (uma por linha, opcional)</label>
         <textarea id="qSteps" rows="2" placeholder="Limpar quarto&#10;Limpar cozinha"></textarea>
-        <button class="btn-gold mt8" style="width:100%" onclick="addQuest()">+ Adicionar Missão</button>
+        <button class="btn-gold mt8" style="width:100%" onclick="addQuest()">Salvar Missão</button>
       </div>
 
-      <div class="card">
-        <h2>
-          <span id="questListTitle">Missões</span>
-          <button class="btn-ghost mini-btn" onclick="checkAllPenalties(true)">Checar atrasos</button>
-        </h2>
-        <div class="filter-pills">
-          <button class="btn-cyan mini-btn" id="qf-day" onclick="setQuestFilter('day')">Dia selecionado</button>
-          <button class="btn-ghost mini-btn" id="qf-all" onclick="setQuestFilter('all')">Todas ativas</button>
-          <button class="btn-ghost mini-btn" id="qf-main" onclick="setQuestFilter('main')">Principais</button>
-          <button class="btn-ghost mini-btn" id="qf-side" onclick="setQuestFilter('side')">Side Quests</button>
-        </div>
-        <div id="questList"></div>
-      </div>
     </section>
 
     <!-- ABA 3: ROTINA DIÁRIA -->
     <section id="tab-rotina" class="tab-pane">
       <div class="card">
-        <h2>
-          <span>Atributos & Streak</span>
-          <span class="row" style="gap:6px">
-            <span class="pill pill-gold" id="streakBadge">🔥 0 dias</span>
-            <button class="btn-ghost mini-btn" onclick="manualDeductXP(15)">-15 XP</button>
-          </span>
-        </h2>
-        <div class="stats-grid">
-          <div class="stat-box"><div class="stat-label">INT</div><div class="stat-val" id="statINT">1</div></div>
-          <div class="stat-box"><div class="stat-label">FOC</div><div class="stat-val" id="statFOC">1</div></div>
-          <div class="stat-box"><div class="stat-label">DIS</div><div class="stat-val" id="statDIS">1</div></div>
-          <div class="stat-box"><div class="stat-label">RIC</div><div class="stat-val" id="statRIC">1</div></div>
-        </div>
+        <h2 style="margin:0">Contador de dias <span class="pill pill-gold" id="streakBadge">🔥 0 dias</span></h2>
       </div>
 
       <div class="card">
@@ -528,15 +649,21 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const TODAY = () => new Date().toISOString().slice(0, 10);
-    const THIS_MONTH = () => new Date().toISOString().slice(0, 7);
+    const TODAY = () => {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    };
+    const THIS_MONTH = () => TODAY().slice(0, 7);
     const VAULT_STEPS = [100, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000, 2000000];
 
     const BASIC_DAILIES = [
-      { id: "d_teeth", title: "Escovar os dentes", xp: 5, attr: "DIS", done: false },
-      { id: "d_shower", title: "Tomar banho", xp: 10, attr: "DIS", done: false },
-      { id: "d_reg", title: "Registrar gastos no Buck-Me", xp: 20, attr: "RIC", done: false },
-      { id: "d_box", title: "Guardar na poupança", xp: 30, attr: "RIC", done: false }
+      { id: "d_teeth", title: "Escovar os dentes", xp: 5, done: false, doneDates: [] },
+      { id: "d_shower", title: "Tomar banho", xp: 10, done: false, doneDates: [] },
+      { id: "d_reg", title: "Registrar gastos no Buck-Me", xp: 20, done: false, doneDates: [] },
+      { id: "d_box", title: "Guardar na poupança", xp: 30, done: false, doneDates: [] }
     ];
 
     const DEFAULT_STATE = () => ({
@@ -544,6 +671,7 @@
       stats: { INT: 1, FOC: 1, DIS: 1, RIC: 1 },
       lastDailyDate: TODAY(), apiUrl: "",
       wallets: { cash: 0, bank: 0, box: 0 },
+      creditUsed: 0,
       dailies: BASIC_DAILIES.map(x => ({ ...x })),
       quests: [
         {
@@ -581,7 +709,7 @@
             }))
           : base.quests;
         const dailies = Array.isArray(parsed.dailies)
-          ? parsed.dailies.map(d => ({ ...d, attr: stats[d.attr] !== undefined ? d.attr : "DIS" }))
+          ? parsed.dailies.map(d => ({ ...d, doneDates: Array.isArray(d.doneDates) ? d.doneDates : (d.done && parsed.lastDailyDate ? [parsed.lastDailyDate] : []), done: false }))
           : base.dailies;
 
         return {
@@ -589,14 +717,32 @@
           ...parsed,
           stats,
           wallets: Object.assign({ cash: 0, bank: 0, box: 0 }, parsed.wallets || {}),
+          creditUsed: Math.max(0, Number(parsed.creditUsed || 0)),
           dailies,
           quests,
-          finances: Array.isArray(parsed.finances) ? parsed.finances : []
+          finances: Array.isArray(parsed.finances) ? parsed.finances : [],
+          pendingFinance: Array.isArray(parsed.pendingFinance) ? parsed.pendingFinance : []
         };
       } catch (e) { return DEFAULT_STATE(); }
     }
 
-    function saveState() { localStorage.setItem("leonida_os_v3", JSON.stringify(state)); }
+    let remoteHydrating = false;
+    let snapshotTimer = null;
+    function saveState() {
+      localStorage.setItem("leonida_os_v3", JSON.stringify(state));
+      if (!remoteHydrating) scheduleSnapshotSave();
+    }
+    function scheduleSnapshotSave() {
+      clearTimeout(snapshotTimer);
+      snapshotTimer = setTimeout(() => saveSnapshotToSheets(), 900);
+    }
+    async function saveSnapshotToSheets() {
+      if (!navigator.onLine) return;
+      try {
+        const snapshot = { ...state, pendingFinance: [] };
+        await fetch(SHEETS_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "saveState", state: snapshot }) });
+      } catch (e) { /* O estado local permanece salvo; a próxima abertura tentará novamente. */ }
+    }
     function showToast(m) {
       const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show");
       clearTimeout(window.__t); window.__t = setTimeout(() => el.classList.remove("show"), 2600);
@@ -636,7 +782,7 @@
     }
 
     function switchBuckmeTab(name) {
-      ["overview", "tx", "transfer", "history", "sync"].forEach(k => {
+      ["overview", "tx", "transfer", "history"].forEach(k => {
         document.getElementById("bmPanel-" + k).classList.toggle("active", k === name);
         document.getElementById("bmBtn-" + k).classList.toggle("active", k === name);
       });
@@ -649,9 +795,7 @@
     function rolloverAndPenalties() {
       const today = TODAY();
       if (state.lastDailyDate !== today) {
-        const allDoneYesterday = state.dailies.length && state.dailies.every(d => d.done);
-        if (allDoneYesterday) state.streak += 1;
-        state.dailies.forEach(d => d.done = false);
+        state.dailies.forEach(d => { d.doneDates = Array.isArray(d.doneDates) ? d.doneDates : []; d.done = dailyDoneOn(d, today); });
         state.lastDailyDate = today;
       }
       checkAllPenalties(false);
@@ -662,10 +806,11 @@
       const today = TODAY();
       let qc = 0;
       state.quests.forEach(q => {
-        if (!q.completed && q.date && q.date < today && q.lastPenaltyDate !== today && q.penalty > 0) {
-          loseXP(q.penalty);
-          q.lastPenaltyDate = today;
-          qc++;
+        if (!q.completed && q.date && q.date < today) {
+          if (q.kind === "main") q.date = today;
+          if (q.lastPenaltyDate !== today && q.penalty > 0) {
+            loseXP(q.penalty); q.lastPenaltyDate = today; qc++;
+          }
         }
       });
       saveState(); renderQuests(); renderCalendar();
@@ -679,7 +824,6 @@
       document.getElementById("goldText").textContent = `💰 ${state.gold} pts`;
       document.getElementById("xpBar").style.width = Math.min(100, Math.round(state.xp / need * 100)) + "%";
       document.getElementById("streakBadge").textContent = `🔥 ${state.streak} dias`;
-      ["INT", "FOC", "DIS", "RIC"].forEach(k => document.getElementById("stat" + k).textContent = state.stats[k]);
     }
 
     function renderBadges() {
@@ -692,44 +836,63 @@
     }
 
     /* ROTINA */
+    function dailyDoneOn(d, date) { return Array.isArray(d.doneDates) && d.doneDates.includes(date); }
     function renderDaily() {
-      const done = state.dailies.filter(d => d.done).length;
+      const done = state.dailies.filter(d => dailyDoneOn(d, TODAY())).length;
       document.getElementById("dailyProgressPill").textContent = `${done}/${state.dailies.length}`;
-      document.getElementById("dailyList").innerHTML = state.dailies.map(d =>
-        `<div class="item ${d.done ? "done" : ""}">
-          <div class="row" style="justify-content:space-between">
-            <div><div class="item-title">${d.title}</div><div class="item-sub">+${d.xp} XP • ${d.attr}</div></div>
-            <div class="row" style="gap:6px">
-              <button class="${d.done ? "btn-ghost" : "btn-cyan"} btn-sm" onclick="toggleDaily('${d.id}')">${d.done ? "Feito ✓" : "Concluir"}</button>
-              <button class="btn-danger mini-btn" onclick="deleteDaily('${d.id}')">✕</button>
-            </div>
-          </div>
-        </div>`
-      ).join("") || `<p class="muted">Nenhuma rotina diária cadastrada.</p>`;
+      document.getElementById("dailyList").innerHTML = state.dailies.map(d => {
+        const isDone = dailyDoneOn(d, TODAY());
+        return `<div class="item ${isDone ? "done" : ""}"><div class="row" style="justify-content:space-between"><div><div class="item-title">${d.title}</div><div class="item-sub">+${d.xp} XP</div></div><div class="row" style="gap:6px"><button class="${isDone ? "btn-ghost" : "btn-cyan"} btn-sm" onclick="toggleDaily('${d.id}')">${isDone ? "Feito ✓" : "Concluir"}</button><button class="btn-danger mini-btn" onclick="deleteDaily('${d.id}')">✕</button></div></div></div>`;
+      }).join("") || `<p class="muted">Nenhuma rotina diária cadastrada.</p>`;
       renderBadges();
+      renderSelectedDayRoutine();
     }
     function toggleDaily(id) {
-      const d = state.dailies.find(x => x.id === id);
-      if (!d || d.done) return;
-      d.done = true;
-      gainXP(d.xp, d.attr || "DIS");
-      renderDaily();
+      const d = state.dailies.find(x => x.id === id); if (!d) return;
+      d.doneDates = Array.isArray(d.doneDates) ? d.doneDates : [];
+      const today = TODAY();
+      if (d.doneDates.includes(today)) return;
+      d.doneDates.push(today);
+      gainXP(d.xp);
+      const allDone = state.dailies.length > 0 && state.dailies.every(x => dailyDoneOn(x, today));
+      if (allDone && state.lastStreakDate !== today) {
+        state.streak = Number(state.streak || 0) + 1;
+        state.lastStreakDate = today;
+      }
+      state.dailies.forEach(x => x.done = dailyDoneOn(x, today));
+      saveState(); renderDaily(); renderHeader(); renderCalendar();
       showToast(`+${d.xp} XP concluído!`);
     }
     function addDaily() {
-      const title = document.getElementById("dNewTitle").value.trim();
-      if (!title) return;
+      const title = document.getElementById("dNewTitle").value.trim(); if (!title) return;
       const xp = Math.max(5, Number(document.getElementById("dNewXP").value || 15));
-      state.dailies.push({ id: "d_" + Date.now(), title, xp, attr: "DIS", done: false });
+      state.dailies.push({ id: "d_" + Date.now(), title, xp, done: false, doneDates: [] });
       document.getElementById("dNewTitle").value = "";
       saveState(); renderDaily(); showToast("Rotina adicionada!");
     }
-    function deleteDaily(id) {
-      state.dailies = state.dailies.filter(d => d.id !== id);
-      saveState(); renderDaily();
+    function deleteDaily(id) { state.dailies = state.dailies.filter(d => d.id !== id); saveState(); renderDaily(); }
+    function renderSelectedDayRoutine() {
+      const el = document.getElementById("selectedDayRoutine"); if (!el) return;
+      const date = selectedCalDate;
+      const done = state.dailies.filter(d => dailyDoneOn(d, date)).length;
+      el.innerHTML = `<div class="item-sub" style="margin:8px 0">${done}/${state.dailies.length} atividades concluídas em ${date}</div>` + state.dailies.map(d => `<div class="item ${dailyDoneOn(d,date) ? "done" : ""}"><div class="row" style="justify-content:space-between"><div><div class="item-title">${d.title}</div><div class="item-sub">+${d.xp} XP</div></div><span class="pill ${dailyDoneOn(d,date) ? "pill-ok" : ""}">${dailyDoneOn(d,date) ? "Concluída ✓" : "Não concluída"}</span></div></div>`).join("") || `<p class="muted">Nenhuma rotina cadastrada.</p>`;
     }
 
     /* CALENDÁRIO & QUESTS */
+    let dayView = "quests";
+    function setDayView(view) {
+      dayView = view;
+      document.getElementById("questList").style.display = view === "quests" ? "block" : "none";
+      document.getElementById("selectedDayRoutine").style.display = view === "routine" ? "block" : "none";
+      document.getElementById("qview-quests").className = (view === "quests" ? "btn-cyan" : "btn-ghost") + " mini-btn";
+      document.getElementById("qview-routine").className = (view === "routine" ? "btn-cyan" : "btn-ghost") + " mini-btn";
+      renderSelectedDayRoutine();
+    }
+    function toggleNewQuestPanel() {
+      const panel = document.getElementById("newQuestPanel");
+      panel.style.display = panel.style.display === "none" ? "block" : "none";
+      if (panel.style.display === "block") panel.scrollIntoView({behavior:"smooth", block:"start"});
+    }
     function changeCalMonth(delta) {
       calViewMonth += delta;
       if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
@@ -766,6 +929,8 @@
         const hasMain = dayQuests.some(q => q.kind === "main" && !q.completed);
         const hasSide = dayQuests.some(q => q.kind !== "main" && !q.completed);
         const allDone = dayQuests.length > 0 && dayQuests.every(q => q.completed);
+        const dailyDoneCount = state.dailies.filter(x => dailyDoneOn(x, dateStr)).length;
+        const hasDailyDone = dailyDoneCount > 0;
 
         const cls = [
           "cal-day",
@@ -777,6 +942,7 @@
         const dots = [
           hasMain ? `<span class="cal-dot main"></span>` : "",
           hasSide ? `<span class="cal-dot side"></span>` : "",
+          hasDailyDone ? `<span class="cal-dot done"></span>` : "",
           allDone ? `<span class="cal-dot done"></span>` : ""
         ].join("");
 
@@ -822,7 +988,7 @@
         list = list.filter(q => q.date === selectedCalDate);
         titleEl.textContent = `Missões • ${selectedCalDate === TODAY() ? "Hoje" : selectedCalDate}`;
       } else if (questFilter === "all") {
-        list = list.filter(q => !q.completed);
+        list = list.filter(q => !q.completed && (q.kind === "main" || q.date >= TODAY()));
         titleEl.textContent = "Todas as Missões Ativas";
       } else if (questFilter === "main") {
         list = list.filter(q => q.kind === "main");
@@ -860,7 +1026,7 @@
       q.lastActionDate = TODAY();
       if (q.steps.every(s => s.done) && !q.completed) {
         q.completed = true;
-        gainXP(q.xp, q.kind === "main" ? "FOC" : "INT");
+        gainXP(q.xp);
         showToast(`${q.kind === "main" ? "Missão Principal" : "Side Quest"} concluída! +${q.xp} XP`);
       }
       saveState(); renderCalendar(); renderQuests();
@@ -882,7 +1048,7 @@
       if (totalAll >= 20000) return { cls: "tier-premium", label: "PREMIUM", limit: Math.max(2000000, Math.ceil(totalAll * 1.5 / 1000) * 1000) };
       if (totalAll >= 5000) return { cls: "tier-gold", label: "GOLD", limit: 25000 };
       if (totalAll >= 1000) return { cls: "tier-plus", label: "PLUS", limit: 10000 };
-      return { cls: "", label: "STANDARD", limit: 2000 };
+      return { cls: "", label: "STURDY", limit: 2000 };
     }
     function onFinTypeChange() {
       const t = document.getElementById("finType").value;
@@ -894,7 +1060,7 @@
       if (score >= 2) { document.getElementById("finType").value = "essencial"; res.innerHTML = `<span style="color:#15803d;font-weight:700">✓ Essencial (${score}/3).</span>`; }
       else { document.getElementById("finType").value = "desperdicio"; res.innerHTML = `<span style="color:#dc2626;font-weight:700">⚠ Provável impulso (${score}/3).</span>`; }
     }
-    function sourceLabel(src) { return src === "cash" ? "Carteira" : src === "box" ? "Poupança" : "Buckme"; }
+    function sourceLabel(src) { return src === "cash" ? "Carteira" : src === "box" ? "Poupança" : src === "credit" ? "Cartão de crédito" : "Buckme"; }
     const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
     function addFinanceTx() {
@@ -902,16 +1068,21 @@
       if (!amount || amount <= 0) return showToast("Informe um valor válido.");
       const type = document.getElementById("finType").value;
       const source = document.getElementById("finSource").value;
-      if (!source) return showToast("Selecione Carteira ou Buckme.");
-      if ((type === "essencial" || type === "desperdicio") && state.wallets[source] < amount) return showToast(`Saldo insuficiente em ${sourceLabel(source)}.`);
-      if (type === "entrada") state.wallets[source] += amount; else state.wallets[source] -= amount;
-      const entry = { id: "f_" + Date.now(), date: TODAY(), month: document.getElementById("finMonth").value || THIS_MONTH(), type, source, desc: document.getElementById("finDesc").value.trim() || type, amount };
+      if (!source) return showToast("Selecione a origem do pagamento.");
+      if (type === "entrada" && source === "credit") return showToast("Entrada não pode ser registrada no cartão de crédito.");
+      if ((type === "essencial" || type === "desperdicio") && source !== "credit" && state.wallets[source] < amount) return showToast(`Saldo insuficiente em ${sourceLabel(source)}.`);
+      const baselineWallets = Object.assign({}, state.wallets);
+      const baselineCreditUsed = Number(state.creditUsed || 0);
+      if (type === "entrada") state.wallets[source] += amount;
+      else if (source === "credit") state.creditUsed = Number(state.creditUsed || 0) + amount;
+      else state.wallets[source] -= amount;
+      const entry = { baselineWallets, baselineCreditUsed, id: "f_" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(16).slice(2)), date: TODAY(), month: THIS_MONTH(), type, source, desc: document.getElementById("finDesc").value.trim() || type, amount };
       state.finances.unshift(entry);
       if (type === "desperdicio") loseXP(15); else gainXP(10, "RIC");
       document.getElementById("finAmount").value = ""; document.getElementById("finDesc").value = "";
       ["imp1","imp2","imp3"].forEach(id => document.getElementById(id).checked = false);
       saveState(); renderFinance(); postToSheets({ action: "addFinance", entry });
-      switchBuckmeTab("overview"); showToast("Lançamento registrado!");
+      switchBuckmeTab("overview"); showToast(source === "credit" ? "Compra registrada no crédito!" : "Lançamento registrado!");
     }
 
     function addFinanceTransfer() {
@@ -919,28 +1090,35 @@
       if (!amount || amount <= 0) return showToast("Informe um valor válido.");
       const route = document.getElementById("finTransferRoute").value;
       const routes = {
-        bank_to_cash: ["bank", "cash", "Saque Buckme → Carteira"],
-        cash_to_bank: ["cash", "bank", "Depósito Carteira → Buckme"],
-        bank_to_box: ["bank", "box", "Buckme → Poupança família"],
-        cash_to_box: ["cash", "box", "Carteira → Poupança família"],
-        box_to_bank: ["box", "bank", "Poupança família → Buckme"],
-        box_to_cash: ["box", "cash", "Poupança família → Carteira"]
+        bank_to_cash: ["bank", "cash", "Saque Buckme → Carteira"], cash_to_bank: ["cash", "bank", "Depósito Carteira → Buckme"],
+        bank_to_box: ["bank", "box", "Buckme → Poupança família"], cash_to_box: ["cash", "box", "Carteira → Poupança família"],
+        box_to_bank: ["box", "bank", "Poupança família → Buckme"], box_to_cash: ["box", "cash", "Poupança família → Carteira"],
+        bank_to_credit: ["bank", "credit", "Pagamento da fatura com Buckme"], cash_to_credit: ["cash", "credit", "Pagamento da fatura com Carteira"],
+        box_to_credit: ["box", "credit", "Pagamento da fatura com Poupança família"]
       };
       const [from, to, label] = routes[route];
-      if (state.wallets[from] < amount) return showToast("Saldo insuficiente na origem.");
-      state.wallets[from] -= amount; state.wallets[to] += amount;
-      const entry = { id: "f_" + Date.now(), date: TODAY(), month: document.getElementById("finMonth").value || THIS_MONTH(), type: "transferencia", source: from, to, desc: document.getElementById("finTransferDesc").value.trim() || label, amount };
-      state.finances.unshift(entry); gainXP(5, "RIC");
+      const baselineWallets = Object.assign({}, state.wallets);
+      const baselineCreditUsed = Number(state.creditUsed || 0);
+      if (to === "credit") {
+        if (state.wallets[from] < amount) return showToast("Saldo insuficiente na origem.");
+        if (Number(state.creditUsed || 0) < amount) return showToast("O pagamento não pode ser maior que o crédito usado.");
+        state.wallets[from] -= amount; state.creditUsed -= amount;
+      } else {
+        if (state.wallets[from] < amount) return showToast("Saldo insuficiente na origem.");
+        state.wallets[from] -= amount; state.wallets[to] += amount;
+      }
+      const entry = { baselineWallets, baselineCreditUsed, id: "f_" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(16).slice(2)), date: TODAY(), month: THIS_MONTH(), type: to === "credit" ? "pagamento_cartao" : "transferencia", source: from, to, desc: document.getElementById("finTransferDesc").value.trim() || label, amount };
+      state.finances.unshift(entry); if (to !== "credit") gainXP(5, "RIC");
       document.getElementById("finTransferAmount").value = ""; document.getElementById("finTransferDesc").value = "";
       saveState(); renderFinance(); postToSheets({ action: "addFinance", entry });
-      switchBuckmeTab("overview"); showToast(`${label} concluída!`);
+      switchBuckmeTab("overview"); showToast(to === "credit" ? "Pagamento da fatura registrado!" : `${label} concluída!`);
     }
 
     function renderFinance() {
       const mEl = document.getElementById("finMonth"); if (!mEl.value) mEl.value = THIS_MONTH();
       const w = state.wallets || { cash: 0, bank: 0, box: 0 };
-      const totalAll = Number(w.cash || 0) + Number(w.bank || 0) + Number(w.box || 0);
-      document.getElementById("finTotalAll").textContent = `Total: ${brl(totalAll)}`;
+      const totalAll = Number(w.bank || 0) + Number(w.box || 0);
+      document.getElementById("finTotalAll").textContent = `Buckme + família: ${brl(totalAll)}`;
       document.getElementById("finCash").textContent = brl(w.cash);
       document.getElementById("finBank").textContent = brl(w.bank);
       document.getElementById("finBox").textContent = brl(w.box);
@@ -949,7 +1127,9 @@
       cardEl.classList.remove("tier-plus", "tier-gold", "tier-premium");
       if (tier.cls) cardEl.classList.add(tier.cls);
       document.getElementById("buckmeTierLabel").textContent = tier.label;
-      document.getElementById("buckmeLimitChip").textContent = `💳 Limite de ${brl(tier.limit)}`;
+      const used = Math.max(0, Number(state.creditUsed || 0));
+      const available = Math.max(0, tier.limit - used);
+      document.getElementById("buckmeLimitChip").textContent = `💳 Crédito usado ${brl(used)} • disponível ${brl(available)}`;
 
       const vp = getVaultProgress(w.box);
       document.getElementById("finBoxBar").style.width = vp.pct + "%";
@@ -966,44 +1146,75 @@
       document.getElementById("finEfficiency").textContent = `${eff}% essencial`;
       document.getElementById("finEffBar").style.width = eff + "%";
       document.getElementById("finList").innerHTML = list.map(f => {
-        const meta = f.type === "transferencia" ? `${sourceLabel(f.source)} → ${sourceLabel(f.to)}` : `${f.type} • ${sourceLabel(f.source)}`;
+        const meta = f.type === "transferencia" || f.type === "pagamento_cartao" ? `${f.type === "pagamento_cartao" ? "Pagamento de fatura" : "Transferência"} • ${sourceLabel(f.source)} → ${sourceLabel(f.to)}` : `${f.type === "essencial" || f.type === "desperdicio" ? (f.source === "credit" ? "Compra no crédito" : f.type) : f.type} • ${sourceLabel(f.source)}`;
         return `<div class="buckme-tx-item"><div class="row" style="justify-content:space-between"><div><div style="font-weight:800;font-size:13px">${f.desc}</div><div style="font-size:11px;color:#6b7280">${f.date} • ${meta}</div></div><strong>${brl(f.amount)}</strong></div></div>`;
       }).join("") || `<div style="font-size:12px;color:#6b7280;text-align:center;padding:10px">Sem lançamentos neste mês.</div>`;
     }
 
-    /* SYNC GOOGLE SHEETS */
-    function saveApiUrl() { state.apiUrl = document.getElementById("apiUrl").value.trim(); saveState(); showToast("URL salva!"); }
+    /* SINCRONIZAÇÃO SIMPLIFICADA: planilha como fonte principal + cópia local offline. */
+    const SHEETS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzv8500DITBY2YKWLloArdZn0g05rzksf5tnivo0HcoXn0BGjNPnp4IKeyKVHYBAGul/exec";
     async function postToSheets(payload) {
-      if (!state.apiUrl) return;
-      try { await fetch(state.apiUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); } catch (e) {}
+      if (payload.action !== "addFinance" || !payload.entry) return;
+      const id = String(payload.entry.id);
+      state.pendingFinance = state.pendingFinance || [];
+      if (!state.pendingFinance.some(x => String(x.entry && x.entry.id) === id)) state.pendingFinance.push(payload);
+      localStorage.setItem("leonida_os_v3", JSON.stringify(state));
+      if (!navigator.onLine) return;
+      try {
+        await fetch(SHEETS_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        // no-cors não confirma o recebimento. Só retiramos da fila após localizar o ID na leitura da planilha.
+        await verifyFinanceSaved(id);
+        await saveSnapshotToSheets();
+      } catch (e) { /* Mantém pendente para nova tentativa. */ }
     }
-    async function syncUp() {
-      if (!state.apiUrl) return showToast("Cole a URL /exec.");
-      await postToSheets({ action: "saveState", state });
-      showToast("Salvo na nuvem!");
+    async function verifyFinanceSaved(id) {
+      const response = await fetch(SHEETS_ENDPOINT + "?action=load&_=" + Date.now());
+      const data = await response.json();
+      if (!data || !data.ok || !(data.finances || []).some(f => String(f.id) === String(id))) return false;
+      state.pendingFinance = (state.pendingFinance || []).filter(x => String(x.entry && x.entry.id) !== String(id));
+      localStorage.setItem("leonida_os_v3", JSON.stringify(state));
+      return true;
+    }
+    async function flushPendingFinance() {
+      const pending = (state.pendingFinance || []).slice();
+      for (const payload of pending) await postToSheets(payload);
     }
     async function syncDown() {
-      if (!state.apiUrl) return showToast("Cole a URL /exec.");
       try {
-        const data = await (await fetch(state.apiUrl + "?action=load")).json();
-        if (data && data.ok && data.state) {
-          localStorage.setItem("leonida_os_v3", JSON.stringify(data.state));
-          state = loadState();
-          renderAll();
-          showToast("Sincronizado!");
+        const response = await fetch(SHEETS_ENDPOINT + "?action=load&_=" + Date.now());
+        const data = await response.json();
+        if (!data || !data.ok) throw new Error("Resposta inválida da planilha");
+        remoteHydrating = true;
+        if (data.state && typeof data.state === "object") {
+          const pending = state.pendingFinance || [];
+          state = { ...state, ...data.state, pendingFinance: pending };
         }
-      } catch (e) { showToast("Erro ao puxar dados."); }
+        // A aba Financeiro é a lista oficial: substitui a cópia local por todos os registros da planilha.
+        state.finances = Array.isArray(data.finances) ? data.finances : (state.finances || []);
+        const savedIds = new Set(state.finances.map(f => String(f.id)));
+        state.pendingFinance = (state.pendingFinance || []).filter(p => !savedIds.has(String(p.entry && p.entry.id)));
+        localStorage.setItem("leonida_os_v3", JSON.stringify(state));
+        remoteHydrating = false;
+        renderAll();
+        await flushPendingFinance();
+        return true;
+      } catch (e) {
+        remoteHydrating = false;
+        // Se a leitura falhar, conserva integralmente o estado local e tenta novamente depois.
+        return false;
+      }
     }
+    window.addEventListener("online", async () => { await flushPendingFinance(); await syncDown(); saveSnapshotToSheets(); });
 
     function renderAll() {
-      document.getElementById("apiUrl").value = state.apiUrl || "";
       document.getElementById("qDate").value = selectedCalDate;
-      renderHeader(); renderFinance(); renderCalendar(); renderQuests(); renderDaily();
+      renderHeader(); renderFinance(); renderCalendar(); renderQuests(); renderDaily(); setDayView(dayView);
     }
 
     rolloverAndPenalties();
     onFinTypeChange();
     renderAll();
+    syncDown();
   </script>
 </body>
 </html>
