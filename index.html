@@ -1162,7 +1162,7 @@
       document.getElementById("finBoxMeta").textContent = `${brl(w.box)} de ${brl(vp.goal)} (${vp.pct}%)`;
       document.getElementById("finBoxPill").textContent = `🏠 Poupança família • Nível ${vp.level}`;
 
-      const list = state.finances.filter(f => f.month === mEl.value);
+      const list = state.finances.filter(f => f.month === mEl.value).slice().reverse();
       let ent = 0, ess = 0, wst = 0;
       list.forEach(f => { if (f.type === "entrada") ent += f.amount; else if (f.type === "essencial") ess += f.amount; else if (f.type === "desperdicio") wst += f.amount; });
       document.getElementById("finIn").textContent = brl(ent);
