@@ -700,83 +700,32 @@
 
       <!-- VISÃO GERAL -->
       <div id="workoutPanel-overview">
-
-        <div class="card">
-          <h2>Treino programado para hoje</h2>
-          <div style="text-align:center;padding:16px 5px">
-            <div style="font-size:38px">💪</div>
-            <div class="item-title" style="font-size:19px;margin-top:8px">
-              Sua jornada começa aqui
-            </div>
-            <div class="muted mt8">
-              Seus treinos A–E aparecerão aqui conforme o calendário.
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Minha semana</h2>
-          <div class="stats-grid" style="grid-template-columns:repeat(5,1fr)">
-            <div class="stat-box"><div class="stat-val">A</div><div class="stat-label">SEG</div></div>
-            <div class="stat-box"><div class="stat-val">B</div><div class="stat-label">TER</div></div>
-            <div class="stat-box"><div class="stat-val">C</div><div class="stat-label">QUA</div></div>
-            <div class="stat-box"><div class="stat-val">D</div><div class="stat-label">QUI</div></div>
-            <div class="stat-box"><div class="stat-val">E</div><div class="stat-label">SEX</div></div>
-          </div>
-          <p class="muted mt8">
-            Sábado: recuperação opcional • Domingo: descanso.
-          </p>
-        </div>
-
-        <div class="card">
-          <h2>Seu progresso</h2>
-          <div class="row" style="justify-content:space-between">
-            <span class="muted">Treinos concluídos</span>
-            <strong>0 / 5</strong>
-          </div>
-          <div class="bar mt8">
-            <div class="bar-fill" style="width:0%"></div>
-          </div>
-          <p class="muted mt8">Seu progresso aparecerá aqui.</p>
-        </div>
-
-      </div>
+  <div class="card">
+    <h2>Treino de hoje</h2>
+    <div id="workoutToday"></div>
+  </div>
+</div>
 
       <!-- MINHA PLANILHA -->
-      <div id="workoutPanel-plan" style="display:none">
-        <div class="card">
-          <h2>Minha planilha A–E</h2>
-          <p class="muted">
-            Seus cinco treinos serão cadastrados individualmente,
-            com exercícios, séries, repetições e cardio.
-          </p>
-        </div>
+      <div id="workoutPanel-plan">
 
-        <div class="card">
-          <h2>Divisão semanal</h2>
-          <div class="item">
-            <div class="item-title">Treino A — Peito, costas e ombros</div>
-            <div class="item-sub">Segunda-feira</div>
-          </div>
-          <div class="item">
-            <div class="item-title">Treino B — Pernas e glúteos</div>
-            <div class="item-sub">Terça-feira</div>
-          </div>
-          <div class="item">
-            <div class="item-title">Treino C — Peito, ombros e tríceps</div>
-            <div class="item-sub">Quarta-feira</div>
-          </div>
-          <div class="item">
-            <div class="item-title">Treino D — Costas e bíceps</div>
-            <div class="item-sub">Quinta-feira</div>
-          </div>
-          <div class="item">
-            <div class="item-title">Treino E — Pernas e glúteos</div>
-            <div class="item-sub">Sexta-feira</div>
-          </div>
-        </div>
-      </div>
+  <div class="card">
+    <h2>Selecionar treino</h2>
 
+    <div class="stats-grid" style="grid-template-columns:repeat(5,1fr)">
+      <button class="btn-cyan" id="workoutDay-A" onclick="setWorkoutDay('A')">A</button>
+      <button class="btn-ghost" id="workoutDay-B" onclick="setWorkoutDay('B')">B</button>
+      <button class="btn-ghost" id="workoutDay-C" onclick="setWorkoutDay('C')">C</button>
+      <button class="btn-ghost" id="workoutDay-D" onclick="setWorkoutDay('D')">D</button>
+      <button class="btn-ghost" id="workoutDay-E" onclick="setWorkoutDay('E')">E</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="workoutSelected"></div>
+  </div>
+
+</div>
       <!-- EDITAR TREINOS -->
       <div id="workoutPanel-edit" style="display:none">
         <div class="card">
@@ -833,7 +782,75 @@
     };
     const THIS_MONTH = () => TODAY().slice(0, 7);
     const VAULT_STEPS = [100, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000, 2000000];
+    const WORKOUT_PLAN = {
+  A: {
+    name: "Peito, costas e ombros",
+    day: "Segunda-feira",
+    exercises: [
+      { id: "a1", name: "Supino no chão com halteres", sets: 2, reps: "10–12", rest: "90s" },
+      { id: "a2", name: "Remada curvada com halteres", sets: 2, reps: "10–12", rest: "90s" },
+      { id: "a3", name: "Desenvolvimento de ombros", sets: 2, reps: "10", rest: "90s" },
+      { id: "a4", name: "Elevação lateral", sets: 2, reps: "12", rest: "60s" },
+      { id: "a5", name: "Flexão com apoio", sets: 2, reps: "8–10", rest: "90s" },
+      { id: "a6", name: "Boxe leve", sets: 1, reps: "8–10 minutos", rest: "Ritmo confortável", cardio: true }
+    ]
+  },
 
+  B: {
+    name: "Pernas e glúteos",
+    day: "Terça-feira",
+    exercises: [
+      { id: "b1", name: "Agachamento goblet", sets: 2, reps: "12", rest: "90s" },
+      { id: "b2", name: "Stiff com halteres", sets: 2, reps: "10–12", rest: "90s" },
+      { id: "b3", name: "Afundo alternado", sets: 2, reps: "8 por perna", rest: "90s" },
+      { id: "b4", name: "Panturrilha em pé", sets: 2, reps: "15", rest: "60s" },
+      { id: "b5", name: "Ponte de glúteos", sets: 2, reps: "12", rest: "60s" },
+      { id: "b6", name: "Caminhada", sets: 1, reps: "15 minutos", rest: "Ritmo confortável", cardio: true }
+    ]
+  },
+
+  C: {
+    name: "Peito, ombros e tríceps",
+    day: "Quarta-feira",
+    exercises: [
+      { id: "c1", name: "Supino no chão com halteres", sets: 2, reps: "10", rest: "90s" },
+      { id: "c2", name: "Flexão com apoio", sets: 2, reps: "8–10", rest: "90s" },
+      { id: "c3", name: "Desenvolvimento de ombros", sets: 2, reps: "10", rest: "90s" },
+      { id: "c4", name: "Elevação lateral", sets: 2, reps: "12", rest: "60s" },
+      { id: "c5", name: "Tríceps acima da cabeça", sets: 2, reps: "12", rest: "60s" },
+      { id: "c6", name: "Boxe leve", sets: 1, reps: "8–10 minutos", rest: "Ritmo confortável", cardio: true }
+    ]
+  },
+
+  D: {
+    name: "Costas e bíceps",
+    day: "Quinta-feira",
+    exercises: [
+      { id: "d1", name: "Retração escapular na barra", sets: 2, reps: "5", rest: "90s" },
+      { id: "d2", name: "Barra fixa", sets: 2, reps: "1–3", rest: "120s" },
+      { id: "d3", name: "Remada unilateral", sets: 2, reps: "10 por lado", rest: "90s" },
+      { id: "d4", name: "Rosca direta", sets: 2, reps: "10–12", rest: "60s" },
+      { id: "d5", name: "Rosca martelo", sets: 2, reps: "10–12", rest: "60s" },
+      { id: "d6", name: "Caminhada", sets: 1, reps: "15 minutos", rest: "Ritmo confortável", cardio: true }
+    ]
+  },
+
+  E: {
+    name: "Pernas e glúteos",
+    day: "Sexta-feira",
+    exercises: [
+      { id: "e1", name: "Agachamento com halteres", sets: 2, reps: "12", rest: "90s" },
+      { id: "e2", name: "Stiff com halteres", sets: 2, reps: "10", rest: "90s" },
+      { id: "e3", name: "Afundo reverso", sets: 2, reps: "8 por perna", rest: "90s" },
+      { id: "e4", name: "Ponte de glúteos", sets: 2, reps: "12", rest: "60s" },
+      { id: "e5", name: "Panturrilha em pé", sets: 2, reps: "15", rest: "60s" },
+      { id: "e6", name: "Boxe leve", sets: 1, reps: "8–10 minutos", rest: "Ritmo confortável", cardio: true }
+    ]
+  }
+};
+
+let activeWorkoutId = "A";
+    
     const BASIC_DAILIES = [
       { id: "d_teeth", title: "Escovar os dentes", xp: 5, done: false, doneDates: [] },
       { id: "d_shower", title: "Tomar banho", xp: 10, done: false, doneDates: [] },
@@ -855,6 +872,7 @@
           steps: [{ text: "Quarto", done: false }, { text: "Cozinha", done: false }, { text: "Quintal", done: false }]
         }
       ],
+      workoutProgress: {},
       finances: []
     });
 
@@ -896,7 +914,11 @@
           dailies,
           quests,
           finances: Array.isArray(parsed.finances) ? parsed.finances : [],
-          pendingFinance: Array.isArray(parsed.pendingFinance) ? parsed.pendingFinance : []
+          pendingFinance: Array.isArray(parsed.pendingFinance) ? parsed.pendingFinance : [],
+          workoutProgress: parsed.workoutProgress &&
+  typeof parsed.workoutProgress === "object"
+    ? parsed.workoutProgress
+    : {}
         };
       } catch (e) { return DEFAULT_STATE(); }
     }
@@ -957,14 +979,188 @@
     }
 
     function setWorkoutView(view) {
-      ["overview", "plan", "edit"].forEach(k => {
-        document.getElementById("workoutPanel-" + k).style.display =
-          k === view ? "block" : "none";
+  ["overview", "plan", "edit"].forEach(k => {
+    const panel = document.getElementById("workoutPanel-" + k);
+    const btn = document.getElementById("workoutBtn-" + k);
 
-        const btn = document.getElementById("workoutBtn-" + k);
-        btn.className = (k === view ? "btn-cyan" : "btn-ghost") + " mini-btn";
-      });
+    if (panel) {
+      panel.style.display = k === view ? "block" : "none";
     }
+
+    if (btn) {
+      btn.className =
+        (k === view ? "btn-cyan" : "btn-ghost") + " mini-btn";
+    }
+  });
+
+  renderWorkout();
+}
+    function getWorkoutDateProgress(date, workoutId) {
+  if (!state.workoutProgress) state.workoutProgress = {};
+
+  if (!state.workoutProgress[date]) {
+    state.workoutProgress[date] = {};
+  }
+
+  if (!state.workoutProgress[date][workoutId]) {
+    state.workoutProgress[date][workoutId] = {
+      done: [],
+      xpClaimed: []
+    };
+  }
+
+  const progress = state.workoutProgress[date][workoutId];
+
+  if (!Array.isArray(progress.done)) progress.done = [];
+  if (!Array.isArray(progress.xpClaimed)) progress.xpClaimed = [];
+
+  return progress;
+}
+
+function setWorkoutDay(id) {
+  if (!WORKOUT_PLAN[id]) return;
+
+  activeWorkoutId = id;
+  renderWorkout();
+}
+
+function renderWorkoutCard(workoutId, date) {
+  const workout = WORKOUT_PLAN[workoutId];
+  const progress = getWorkoutDateProgress(date, workoutId);
+
+  const total = workout.exercises.length;
+  const completed = workout.exercises.filter(e =>
+    progress.done.includes(e.id)
+  ).length;
+
+  const percent = Math.round(completed / total * 100);
+
+  return `
+    <div>
+      <div class="muted">${workout.day}</div>
+      <div class="item-title" style="font-size:19px;margin-top:5px">
+        Treino ${workoutId} — ${workout.name}
+      </div>
+
+      <div class="row mt12" style="justify-content:space-between">
+        <strong>${completed}/${total} concluídos</strong>
+        <span class="pill">${percent}%</span>
+      </div>
+
+      <div class="bar mt8">
+        <div class="bar-fill" style="width:${percent}%"></div>
+      </div>
+
+      <div class="mt12">
+        ${workout.exercises.map((exercise, index) => {
+          const done = progress.done.includes(exercise.id);
+
+          return `
+            <div class="item ${done ? "done" : ""}">
+              <div class="row" style="justify-content:space-between;align-items:flex-start">
+                <div style="flex:1;min-width:0">
+                  <div class="item-title">
+                    ${index + 1}. ${exercise.name}
+                  </div>
+
+                  <div class="item-sub">
+                    ${exercise.cardio
+                      ? "Cardio • " + exercise.reps
+                      : exercise.sets + " séries • " + exercise.reps + " repetições"
+                    }
+                  </div>
+
+                  <div class="item-sub">
+                    Descanso: ${exercise.rest}
+                  </div>
+                </div>
+
+                <button
+                  class="${done ? "btn-ghost" : "btn-cyan"} btn-sm"
+                  onclick="toggleWorkoutExercise('${date}','${workoutId}','${exercise.id}')">
+                  ${done ? "Feito ✓" : "Concluir"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="muted mt12">
+        Cada exercício concluído pela primeira vez rende 10 XP.
+      </div>
+    </div>
+  `;
+}
+
+function renderWorkout() {
+  const today = TODAY();
+  const weekday = new Date().getDay();
+
+  const todayMap = {
+    1: "A",
+    2: "B",
+    3: "C",
+    4: "D",
+    5: "E"
+  };
+
+  const todayId = todayMap[weekday];
+  const todayContainer = document.getElementById("workoutToday");
+  const selectedContainer = document.getElementById("workoutSelected");
+
+  if (todayId) {
+    todayContainer.innerHTML = renderWorkoutCard(todayId, today);
+  } else {
+    todayContainer.innerHTML = `
+      <div style="text-align:center;padding:18px 5px">
+        <div style="font-size:36px">🌿</div>
+        <div class="item-title mt8">Dia de recuperação</div>
+        <p class="muted mt8">
+          Sábado: caminhada opcional. Domingo: descanso.
+        </p>
+      </div>
+    `;
+  }
+
+  selectedContainer.innerHTML = renderWorkoutCard(activeWorkoutId, today);
+
+  Object.keys(WORKOUT_PLAN).forEach(id => {
+    const btn = document.getElementById("workoutDay-" + id);
+    if (!btn) return;
+
+    btn.className = (id === activeWorkoutId ? "btn-cyan" : "btn-ghost");
+  });
+}
+
+function toggleWorkoutExercise(date, workoutId, exerciseId) {
+  const workout = WORKOUT_PLAN[workoutId];
+  if (!workout) return;
+
+  const exercise = workout.exercises.find(e => e.id === exerciseId);
+  if (!exercise) return;
+
+  const progress = getWorkoutDateProgress(date, workoutId);
+  const index = progress.done.indexOf(exerciseId);
+
+  if (index >= 0) {
+    progress.done.splice(index, 1);
+    showToast("Exercício desmarcado.");
+  } else {
+    progress.done.push(exerciseId);
+
+    if (!progress.xpClaimed.includes(exerciseId)) {
+      progress.xpClaimed.push(exerciseId);
+      gainXP(10);
+      showToast("+10 XP pelo exercício concluído!");
+    } else {
+      showToast("Exercício marcado novamente. XP já recebido.");
+    }
+  }
+
+  saveState();
+  renderWorkout();
+}
 
     function switchBuckmeTab(name) {
       ["overview", "tx", "transfer", "history"].forEach(k => {
@@ -1391,9 +1587,16 @@
     window.addEventListener("online", async () => { await flushPendingFinance(); await syncDown(); saveSnapshotToSheets(); });
 
     function renderAll() {
-      document.getElementById("qDate").value = selectedCalDate;
-      renderHeader(); renderFinance(); renderCalendar(); renderQuests(); renderDaily(); setDayView(dayView);
-    }
+  document.getElementById("qDate").value = selectedCalDate;
+
+  renderHeader();
+  renderFinance();
+  renderCalendar();
+  renderQuests();
+  renderDaily();
+  setDayView(dayView);
+  renderWorkout();
+}
 
     rolloverAndPenalties();
     onFinTypeChange();
