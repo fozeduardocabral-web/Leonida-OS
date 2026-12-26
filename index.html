@@ -956,6 +956,16 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function setWorkoutView(view) {
+      ["overview", "plan", "edit"].forEach(k => {
+        document.getElementById("workoutPanel-" + k).style.display =
+          k === view ? "block" : "none";
+
+        const btn = document.getElementById("workoutBtn-" + k);
+        btn.className = (k === view ? "btn-cyan" : "btn-ghost") + " mini-btn";
+      });
+    }
+
     function switchBuckmeTab(name) {
       ["overview", "tx", "transfer", "history"].forEach(k => {
         document.getElementById("bmPanel-" + k).classList.toggle("active", k === name);
